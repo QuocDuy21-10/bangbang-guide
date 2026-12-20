@@ -20,7 +20,7 @@ GAME_WWW = Path("/Users/dinhduy/Workspace/bangbang/BangBang_Offline/www")
 CATALOG_PATH = GAME_WWW / "html5" / "m7_robo_ui_catalog.json"
 GARAGE_PATH = GAME_WWW / "html5" / "m8_garage_catalog.json"
 OUT_DIR = REPO_ROOT / "public" / "images" / "tanks"
-ATLAS_OUT_DIR = OUT_DIR / "atlases"
+ATLAS_OUT_DIR = REPO_ROOT / "raw" / "tanks" / "atlases"
 ROSTER_OUT_DIR = OUT_DIR / "roster"
 ROSTER_TS_PATH = REPO_ROOT / "data" / "tank-roster.ts"
 

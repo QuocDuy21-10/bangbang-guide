@@ -29,3 +29,8 @@ export function getGoogleSiteVerification(): string | undefined {
   const value = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim();
   return value || undefined;
 }
+
+export function getWebVitalsEndpoint(): string | undefined {
+  const value = process.env.NEXT_PUBLIC_WEB_VITALS_ENDPOINT?.trim();
+  return value || undefined;
+}

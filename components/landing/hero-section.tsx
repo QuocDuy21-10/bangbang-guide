@@ -2,13 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useReducedMotion } from "motion/react";
 import { Gamepad2, Smartphone, Sparkles, ShieldCheck } from "lucide-react";
 import { useSound } from "@/components/sound-provider";
 import { GAME_DISPLAY_HOST, GAME_URL } from "@/data/game-content";
 
 export function HeroSection() {
-  const prefersReducedMotion = useReducedMotion();
   const { playClick, playHover, playLaunch } = useSound();
 
   return (
@@ -89,19 +87,7 @@ export function HeroSection() {
         </div>
 
         <div className="lg:col-span-6">
-          <motion.div
-            animate={
-              prefersReducedMotion
-                ? undefined
-                : { y: [0, -8, 0] }
-            }
-            transition={{
-              duration: 5,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
-            className="relative overflow-hidden rounded-3xl border border-cyan/30 bg-card shadow-2xl shadow-cyan/10"
-          >
+          <div className="animate-hero-float relative overflow-hidden rounded-3xl border border-cyan/30 bg-card shadow-2xl shadow-cyan/10">
             <div className="relative aspect-[16/9] w-full">
               <Image
                 src="/images/hero-banner.jpg"
@@ -134,7 +120,7 @@ export function HeroSection() {
                 Chơi miễn phí
               </a>
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

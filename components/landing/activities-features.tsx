@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { m, useReducedMotion } from "motion/react";
 import {
   Swords,
   Skull,
@@ -41,7 +41,7 @@ export function ActivitiesFeatures() {
         {ACTIVITIES.map((act, idx) => {
           const Icon = ACTIVITY_ICONS[idx % ACTIVITY_ICONS.length];
           return (
-            <motion.div
+            <m.div
               key={act.id}
               initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -64,7 +64,7 @@ export function ActivitiesFeatures() {
               <p className="m-0 text-xs leading-relaxed text-muted">
                 {act.description}
               </p>
-            </motion.div>
+            </m.div>
           );
         })}
       </div>
@@ -74,7 +74,7 @@ export function ActivitiesFeatures() {
         {FEATURES.map((feat, idx) => {
           const Icon = FEATURE_ICONS[idx % FEATURE_ICONS.length];
           return (
-            <motion.div
+            <m.div
               key={feat.id}
               initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -94,7 +94,7 @@ export function ActivitiesFeatures() {
                   {feat.description}
                 </p>
               </div>
-            </motion.div>
+            </m.div>
           );
         })}
       </div>

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
 import { BANNER_SLIDES } from "@/data/game-content";
 import { useSound } from "@/components/sound-provider";
@@ -72,7 +72,7 @@ export function BannerCarousel() {
       >
         <div className="relative aspect-[16/9] max-h-[460px] w-full">
           <AnimatePresence mode="wait">
-            <motion.div
+            <m.div
               key={current.id}
               initial={prefersReducedMotion ? false : { opacity: 0, scale: 1.02 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -88,7 +88,7 @@ export function BannerCarousel() {
                 className="object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/55 to-transparent sm:bg-gradient-to-r sm:from-bg/95 sm:via-bg/65 sm:to-transparent" />
-            </motion.div>
+            </m.div>
           </AnimatePresence>
 
           <div className="relative z-10 flex h-full flex-col justify-end p-5 sm:max-w-xl sm:justify-center sm:p-10">

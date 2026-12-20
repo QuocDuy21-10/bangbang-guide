@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { motion, useReducedMotion } from "motion/react";
+import { m, useReducedMotion } from "motion/react";
 import { Keyboard, Smartphone, BookOpen, ArrowRight } from "lucide-react";
 import { CONTROLS_MOBILE, CONTROLS_PC } from "@/data/game-content";
 import { useSound } from "@/components/sound-provider";
@@ -39,7 +39,7 @@ export function HowToPlayPreview() {
         </div>
 
         <div className="grid gap-6 md:grid-cols-2">
-          <motion.div
+          <m.div
             initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
@@ -73,9 +73,9 @@ export function HowToPlayPreview() {
                 </li>
               ))}
             </ul>
-          </motion.div>
+          </m.div>
 
-          <motion.div
+          <m.div
             initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
@@ -120,7 +120,7 @@ export function HowToPlayPreview() {
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
-          </motion.div>
+          </m.div>
         </div>
       </div>
     </section>

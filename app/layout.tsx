@@ -1,7 +1,11 @@
 import type { Metadata, Viewport } from "next";
+import { Be_Vietnam_Pro } from "next/font/google";
+import { SpeedInsights } from "@vercel/speed-insights/next";
+import { MotionProvider } from "@/components/motion-provider";
 import { SoundProvider } from "@/components/sound-provider";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { WebVitals } from "@/components/seo/web-vitals";
 import {
   DEFAULT_DESCRIPTION,
   DEFAULT_TITLE,
@@ -12,6 +16,13 @@ import {
 } from "@/data/seo";
 import { getGoogleSiteVerification } from "@/lib/env";
 import "./globals.css";
+
+const beVietnamPro = Be_Vietnam_Pro({
+  subsets: ["latin", "vietnamese"],
+  weight: ["400", "500", "600", "700", "800"],
+  display: "swap",
+  variable: "--font-be-vietnam-pro",
+});
 
 const googleVerification = getGoogleSiteVerification();
 
@@ -68,13 +79,17 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="vi">
+    <html lang="vi" className={beVietnamPro.variable}>
       <body className="m-0 flex min-h-screen flex-col bg-bg text-text antialiased">
-        <SoundProvider>
-          <SiteHeader />
-          <div className="flex-1">{children}</div>
-          <SiteFooter />
-        </SoundProvider>
+        <MotionProvider>
+          <SoundProvider>
+            <SiteHeader />
+            <div className="flex-1">{children}</div>
+            <SiteFooter />
+          </SoundProvider>
+        </MotionProvider>
+        <WebVitals />
+        <SpeedInsights />
       </body>
     </html>
   );

@@ -28,6 +28,8 @@
   --color-gold: var(--gold);
   --color-link: var(--link);
   --color-line: var(--line);
+  --font-sans: var(--font-be-vietnam-pro), -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
 html {
@@ -38,8 +40,8 @@ html {
 body {
   background-color: var(--bg);
   color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--font-be-vietnam-pro), -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-size: 16px;
   line-height: 1.6;
   overflow-x: hidden;
@@ -77,11 +79,31 @@ body {
   animation: pulse-glow 3s ease-in-out infinite;
 }
 
+@keyframes hero-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+.animate-hero-float {
+  animation: hero-float 5s ease-in-out infinite;
+}
+
+.defer-roster-grid {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 960px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .animate-pulse-glow {
+  .animate-pulse-glow,
+  .animate-hero-float {
     animation: none;
   }
 }
