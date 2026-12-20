@@ -16,15 +16,39 @@ import {
   GAME_URL,
 } from "@/data/game-content";
 
-export const metadata: Metadata = {
-  title: "Hướng dẫn chơi BangBang Flash",
-  description:
-    "Tài liệu hướng dẫn tân thủ chơi BangBang Flash: cách điều khiển trên PC và điện thoại, các chế độ chơi và mẹo chiến thắng.",
+import { JsonLd } from "@/components/seo/json-ld";
+import {
+  PAGE_METADATA,
+  SITE_URL,
+  absoluteUrl,
+  buildPageMetadata,
+} from "@/data/seo";
+
+export const metadata: Metadata = buildPageMetadata(PAGE_METADATA.howToPlay);
+
+const breadcrumbJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    {
+      "@type": "ListItem",
+      position: 1,
+      name: "Trang chủ",
+      item: SITE_URL,
+    },
+    {
+      "@type": "ListItem",
+      position: 2,
+      name: PAGE_METADATA.howToPlay.title,
+      item: absoluteUrl(PAGE_METADATA.howToPlay.path),
+    },
+  ],
 };
 
 export default function HowToPlayPage() {
   return (
     <main className="mx-auto max-w-4xl px-4 pt-8 pb-16 sm:px-6">
+      <JsonLd data={breadcrumbJsonLd} />
       <Link
         href="/"
         className="mb-6 inline-flex items-center gap-1.5 text-xs font-bold text-cyan no-underline hover:underline"

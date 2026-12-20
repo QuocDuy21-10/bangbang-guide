@@ -2,19 +2,60 @@ import type { Metadata, Viewport } from "next";
 import { SoundProvider } from "@/components/sound-provider";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import {
+  DEFAULT_DESCRIPTION,
+  DEFAULT_TITLE,
+  OG_IMAGE,
+  SITE_LOCALE,
+  SITE_NAME,
+  SITE_URL,
+} from "@/data/seo";
+import { getGoogleSiteVerification } from "@/lib/env";
 import "./globals.css";
 
+const googleVerification = getGoogleSiteVerification();
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
   title: {
-    default: "BangBang Flash — Game Bắn Tăng Huyền Thoại Trên Web",
-    template: "%s | BangBang Flash",
+    default: DEFAULT_TITLE,
+    template: `%s | ${SITE_NAME}`,
   },
-  description:
-    "Trải nghiệm lại huyền thoại bắn xe tăng BangBang ngay trên trình duyệt và điện thoại (PWA) tại bangbangflash.io.vn. Miễn phí 100%, không nạp thẻ, phục vụ mục đích học tập.",
-  icons: {
-    icon: "/icon-192.png",
-    apple: "/icon-192.png",
+  description: DEFAULT_DESCRIPTION,
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
   },
+  openGraph: {
+    type: "website",
+    locale: SITE_LOCALE,
+    siteName: SITE_NAME,
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+    url: SITE_URL,
+    images: [OG_IMAGE],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+    images: [OG_IMAGE],
+  },
+  ...(googleVerification
+    ? {
+        verification: {
+          google: googleVerification,
+        },
+      }
+    : {}),
 };
 
 export const viewport: Viewport = {
@@ -22,6 +63,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   colorScheme: "dark",
+  themeColor: "#080d1a",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

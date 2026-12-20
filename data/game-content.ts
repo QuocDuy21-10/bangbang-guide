@@ -1,5 +1,7 @@
-export const GAME_URL = "https://bangbangflash.io.vn";
-export const GAME_DISPLAY_HOST = "bangbangflash.io.vn";
+import { getGameDisplayHost, getGameUrl } from "@/lib/env";
+
+export const GAME_URL = getGameUrl();
+export const GAME_DISPLAY_HOST = getGameDisplayHost();
 
 export interface TankSkill {
   key: string;
@@ -255,8 +257,7 @@ export const FEATURES: FeatureItem[] = [
   {
     id: "web-first",
     title: "Chơi ngay trên Web (HTML5)",
-    description:
-      "Không cần Flash Player hay cài file nặng máy, chỉ cần truy cập bangbangflash.io.vn là chiến được ngay.",
+    description: `Không cần Flash Player hay cài file nặng máy, chỉ cần truy cập ${GAME_DISPLAY_HOST} là chiến được ngay.`,
   },
   {
     id: "mobile-pwa",

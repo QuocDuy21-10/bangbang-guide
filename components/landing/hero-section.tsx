@@ -24,12 +24,7 @@ export function HeroSection() {
       />
 
       <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12">
-        <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="lg:col-span-6"
-        >
+        <div className="lg:col-span-6">
           <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-cyan/30 bg-cyan/10 px-3.5 py-1.5 text-xs font-bold tracking-wide text-cyan">
             <Sparkles className="h-3.5 w-3.5" />
             <span>CHƠI NGAY TRÊN TRÌNH DUYỆT · MIỄN PHÍ 100%</span>
@@ -91,14 +86,9 @@ export function HeroSection() {
             <span>50+ Chiến tăng kỹ năng riêng</span>
             <span>Hỗ trợ iOS &amp; Android toàn màn hình</span>
           </div>
-        </motion.div>
+        </div>
 
-        <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.96 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.55, delay: 0.1 }}
-          className="lg:col-span-6"
-        >
+        <div className="lg:col-span-6">
           <motion.div
             animate={
               prefersReducedMotion
@@ -117,7 +107,8 @@ export function HeroSection() {
                 src="/images/hero-banner.jpg"
                 alt="Chiến trường BangBang Flash rực lửa"
                 fill
-                priority
+                preload
+                fetchPriority="high"
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover"
               />
@@ -144,7 +135,7 @@ export function HeroSection() {
               </a>
             </div>
           </motion.div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

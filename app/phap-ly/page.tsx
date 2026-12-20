@@ -3,15 +3,39 @@ import Link from "next/link";
 import { ArrowLeft, ShieldCheck, Scale, BookOpen, Ban } from "lucide-react";
 import { GAME_DISPLAY_HOST, GAME_URL } from "@/data/game-content";
 
-export const metadata: Metadata = {
-  title: "Thông tin pháp lý & Mục đích học tập",
-  description:
-    "Tuyên bố pháp lý của dự án BangBang Flash: dự án học tập phi thương mại, hoàn toàn miễn phí, không thu phí hay nạp tiền.",
+import { JsonLd } from "@/components/seo/json-ld";
+import {
+  PAGE_METADATA,
+  SITE_URL,
+  absoluteUrl,
+  buildPageMetadata,
+} from "@/data/seo";
+
+export const metadata: Metadata = buildPageMetadata(PAGE_METADATA.legal);
+
+const breadcrumbJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    {
+      "@type": "ListItem",
+      position: 1,
+      name: "Trang chủ",
+      item: SITE_URL,
+    },
+    {
+      "@type": "ListItem",
+      position: 2,
+      name: PAGE_METADATA.legal.title,
+      item: absoluteUrl(PAGE_METADATA.legal.path),
+    },
+  ],
 };
 
 export default function LegalPage() {
   return (
     <main className="mx-auto max-w-4xl px-4 pt-8 pb-16 sm:px-6">
+      <JsonLd data={breadcrumbJsonLd} />
       <Link
         href="/"
         className="mb-6 inline-flex items-center gap-1.5 text-xs font-bold text-cyan no-underline hover:underline"

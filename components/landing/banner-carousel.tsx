@@ -63,6 +63,9 @@ export function BannerCarousel() {
       </div>
 
       <div
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Hình ảnh nổi bật trong game"
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
         className="relative overflow-hidden rounded-3xl border border-line bg-card shadow-xl"

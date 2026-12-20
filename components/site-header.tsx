@@ -38,7 +38,7 @@ export function SiteHeader() {
             width={38}
             height={38}
             className="h-9.5 w-9.5 rounded-xl border border-cyan/30 shadow-md shadow-cyan/10"
-            priority
+            loading="eager"
           />
           <div className="leading-tight">
             <span className="block text-base font-extrabold tracking-tight text-white">
@@ -60,6 +60,7 @@ export function SiteHeader() {
               <Link
                 key={link.href}
                 href={link.href}
+                aria-current={active ? "page" : undefined}
                 onClick={playClick}
                 onMouseEnter={playHover}
                 className={`rounded-lg px-3.5 py-2 text-sm font-semibold no-underline transition-colors ${
@@ -132,6 +133,7 @@ export function SiteHeader() {
                 <Link
                   key={link.href}
                   href={link.href}
+                  aria-current={active ? "page" : undefined}
                   onClick={() => {
                     playClick();
                     setMobileOpen(false);

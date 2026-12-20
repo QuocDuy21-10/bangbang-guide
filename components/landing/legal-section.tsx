@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ShieldCheck, ArrowRight } from "lucide-react";
 import { useSound } from "@/components/sound-provider";
+import { GAME_DISPLAY_HOST } from "@/data/game-content";
 
 export function LegalSection() {
   const { playClick, playHover } = useSound();
@@ -23,7 +24,7 @@ export function LegalSection() {
 
             <p className="m-0 text-sm leading-relaxed text-slate-300">
               Trang web và trò chơi tại{" "}
-              <strong className="text-white">bangbangflash.io.vn</strong> được
+              <strong className="text-white">{GAME_DISPLAY_HOST}</strong> được
               xây dựng với mục đích duy nhất là{" "}
               <strong className="text-emerald-300">
                 học tập, nghiên cứu kỹ thuật lập trình web/game

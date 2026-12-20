@@ -4,10 +4,74 @@ import Link from "next/link";
 import { Smartphone, ExternalLink, ArrowLeft } from "lucide-react";
 import { GAME_DISPLAY_HOST, GAME_URL } from "@/data/game-content";
 
-export const metadata: Metadata = {
-  title: "Cài BangBang lên màn hình chính điện thoại (PWA)",
-  description:
-    "Hướng dẫn từng bước cài đặt game BangBang Flash về màn hình chính iPhone (Safari) và Android (Chrome) để chơi toàn màn hình mượt mà.",
+import { JsonLd } from "@/components/seo/json-ld";
+import {
+  PAGE_METADATA,
+  SITE_URL,
+  absoluteUrl,
+  buildPageMetadata,
+} from "@/data/seo";
+
+export const metadata: Metadata = buildPageMetadata(PAGE_METADATA.installPwa);
+
+const pwaJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Trang chủ",
+          item: SITE_URL,
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: PAGE_METADATA.installPwa.title,
+          item: absoluteUrl(PAGE_METADATA.installPwa.path),
+        },
+      ],
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: [
+        {
+          "@type": "Question",
+          name: "Không thấy nút menu hoặc Chia sẻ trên iPhone?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "Nếu thanh địa chỉ bị ẩn, chạm vào mép dưới màn hình để nó hiện lại. Trên iOS cũ hơn, nút Chia sẻ nằm ngay trên thanh công cụ của Safari, bấm thẳng vào đó rồi làm tiếp từ bước 3.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "Đang dùng Chrome hoặc trình duyệt khác trên iPhone?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: `Trên iPhone/iPad, bạn nên mở lại trang ${GAME_DISPLAY_HOST} bằng Safari rồi làm theo các bước trên để có chế độ toàn màn hình chuẩn nhất.`,
+          },
+        },
+        {
+          "@type": "Question",
+          name: "Làm sao để cập nhật bản game mới nhất?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "Vuốt tắt hẳn ứng dụng Bang Bang (vuốt lên từ đáy màn hình rồi vuốt thẻ game đi), sau đó mở lại là game tự động tải phiên bản mới.",
+          },
+        },
+        {
+          "@type": "Question",
+          name: "Muốn gỡ game khỏi màn hình chính?",
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: "Nhấn giữ biểu tượng Bang Bang trên màn hình chính rồi chọn Xóa. Tài khoản và dữ liệu nhân vật của bạn vẫn được giữ nguyên trên máy chủ.",
+          },
+        },
+      ],
+    },
+  ],
 };
 
 function ShareIcon() {
@@ -57,6 +121,7 @@ function StepItem({
 export default function InstallPwaPage() {
   return (
     <main className="mx-auto max-w-3xl px-4 pt-8 pb-16 sm:px-6">
+      <JsonLd data={pwaJsonLd} />
       <Link
         href="/"
         className="mb-6 inline-flex items-center gap-1.5 text-xs font-bold text-cyan no-underline hover:underline"
@@ -72,7 +137,7 @@ export default function InstallPwaPage() {
           width={60}
           height={60}
           className="h-15 w-15 rounded-2xl border border-cyan/30"
-          priority
+          loading="eager"
         />
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan/30 bg-cyan/10 px-2.5 py-0.5 text-[11px] font-bold text-cyan">
@@ -134,6 +199,7 @@ export default function InstallPwaPage() {
                 src="/img/step-1.webp"
                 width={900}
                 height={926}
+                sizes="(max-width: 768px) 100vw, 680px"
                 alt="Nút menu bên trái thanh địa chỉ Safari"
                 className="block h-auto w-full rounded-xl border border-line"
               />
@@ -153,6 +219,7 @@ export default function InstallPwaPage() {
                 src="/img/step-2.webp"
                 width={900}
                 height={1248}
+                sizes="(max-width: 768px) 100vw, 680px"
                 alt="Mục Chia sẻ trong menu Safari"
                 className="block h-auto w-full rounded-xl border border-line"
               />
@@ -176,6 +243,7 @@ export default function InstallPwaPage() {
                 src="/img/step-3.webp"
                 width={900}
                 height={1443}
+                sizes="(max-width: 768px) 100vw, 680px"
                 alt="Mục Thêm vào Màn hình chính"
                 className="block h-auto w-full rounded-xl border border-line"
               />
@@ -195,6 +263,7 @@ export default function InstallPwaPage() {
                 src="/img/step-4.webp"
                 width={900}
                 height={818}
+                sizes="(max-width: 768px) 100vw, 680px"
                 alt="Công tắc Mở dưới dạng ứng dụng web và nút Thêm"
                 className="block h-auto w-full rounded-xl border border-line"
               />
