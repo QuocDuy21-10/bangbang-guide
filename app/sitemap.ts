@@ -14,10 +14,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
       images: [
         absoluteUrl("/images/hero-banner.jpg"),
-        absoluteUrl("/images/tank-iron.jpg"),
-        absoluteUrl("/images/tank-thunder.jpg"),
-        absoluteUrl("/images/tank-gundam.jpg"),
-        absoluteUrl("/images/tank-panda.jpg"),
+        absoluteUrl("/images/tanks/tank-iron.png"),
+        absoluteUrl("/images/tanks/tank-thunder.png"),
+        absoluteUrl("/images/tanks/tank-gundam.png"),
+        absoluteUrl("/images/tanks/tank-panda.png"),
       ],
     },
     {

@@ -32,7 +32,7 @@ export const TANKS: TankItem[] = [
     subtitle: "Chiến giáp Lò phản ứng",
     role: "Sát thương",
     roleColor: "from-red-500 to-amber-500",
-    image: "/images/tank-iron.jpg",
+    image: "/images/tanks/tank-iron.png",
     description:
       "Linh hoạt, dồn sát thương tầm trung cực nhanh với tia năng lượng từ lõi ngực và mưa tên lửa định hướng.",
     stats: { attack: 90, defense: 65, speed: 82 },
@@ -65,7 +65,7 @@ export const TANKS: TankItem[] = [
     subtitle: "Tia chớp Điện quang",
     role: "Hỗ trợ / Khống chế",
     roleColor: "from-amber-400 to-cyan-400",
-    image: "/images/tank-thunder.jpg",
+    image: "/images/tanks/tank-thunder.png",
     description:
       "Nhanh nhẹn bậc nhất chiến trường, chuyên gây choáng và làm chậm đội hình địch bằng những cú giật sét liên hoàn.",
     stats: { attack: 78, defense: 58, speed: 95 },
@@ -98,7 +98,7 @@ export const TANKS: TankItem[] = [
     subtitle: "Xạ thủ Viễn kích",
     role: "Sát thương",
     roleColor: "from-sky-500 to-indigo-500",
-    image: "/images/tank-gundam.jpg",
+    image: "/images/tanks/tank-gundam.png",
     description:
       "Cỗ máy chiến đấu tầm xa với khẩu súng trường chùm tia chính xác, cực mạnh trong các pha cấu rỉa và hạ gục Boss.",
     stats: { attack: 95, defense: 60, speed: 74 },
@@ -131,7 +131,7 @@ export const TANKS: TankItem[] = [
     subtitle: "Hộ vệ Thiết giáp",
     role: "Đỡ đòn",
     roleColor: "from-emerald-500 to-teal-400",
-    image: "/images/tank-panda.jpg",
+    image: "/images/tanks/tank-panda.png",
     description:
       "Lá chắn vững chắc cho đồng đội với lượng máu dồi dào, khiên phản sát thương và khả năng mở giao tranh cực tốt.",
     stats: { attack: 68, defense: 96, speed: 62 },
