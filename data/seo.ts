@@ -7,8 +7,8 @@ export const SITE_LOCALE = "vi_VN";
 export const SITE_LAST_MODIFIED = "2026-12-20";
 
 export const DEFAULT_TITLE =
-  "BangBang Flash — Game Bắn Tăng Huyền Thoại Trên Web";
-export const DEFAULT_DESCRIPTION = `Trải nghiệm lại huyền thoại bắn xe tăng BangBang ngay trên trình duyệt và điện thoại (PWA) tại ${getGameDisplayHost()}. Miễn phí 100%, không nạp thẻ, phục vụ mục đích học tập.`;
+  "BangBang Flash (Bang Bang Flash) — Game Bắn Tăng Online Miễn Phí Trên Web";
+export const DEFAULT_DESCRIPTION = `BangBang Flash (Bang Bang Flash) là game bắn tăng online: trải nghiệm lại huyền thoại BangBang ngay trên trình duyệt và điện thoại (PWA) tại ${getGameDisplayHost()}. Miễn phí 100%, không nạp thẻ, phục vụ mục đích học tập.`;
 
 export const OG_IMAGE_PATH = "/images/og-image.jpg";
 export const OG_IMAGE_ALT =

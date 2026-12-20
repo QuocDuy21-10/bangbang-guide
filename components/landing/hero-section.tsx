@@ -29,11 +29,11 @@ export function HeroSection() {
           </div>
 
           <h1 className="m-0 text-3xl leading-[1.15] font-extrabold tracking-tight text-white sm:text-5xl">
-            Huyền Thoại{" "}
+            Game Bắn Tăng Huyền Thoại{" "}
             <span className="bg-gradient-to-r from-cyan via-sky-300 to-amber-300 bg-clip-text text-transparent">
-              BangBang
+              BangBang Flash
             </span>{" "}
-            Trở Lại Trên Web!
+            Trên Web!
           </h1>
 
           <p className="mt-4 mb-6 text-base leading-relaxed text-slate-300 sm:text-lg">

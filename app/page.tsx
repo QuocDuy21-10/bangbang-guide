@@ -5,6 +5,9 @@ import { TankShowcase } from "@/components/landing/tank-showcase";
 import { HowToPlayPreview } from "@/components/landing/how-to-play-preview";
 import { ActivitiesFeatures } from "@/components/landing/activities-features";
 import { LegalSection } from "@/components/landing/legal-section";
+import { AboutSection } from "@/components/landing/about-section";
+import { FaqSection } from "@/components/landing/faq-section";
+import { FAQ_ITEMS } from "@/data/faq";
 import { JsonLd } from "@/components/seo/json-ld";
 import { GAME_URL } from "@/data/game-content";
 import {
@@ -27,8 +30,23 @@ const homeJsonLd = {
       "@type": "WebSite",
       name: SITE_NAME,
       url: SITE_URL,
+      alternateName: ["Bang Bang Flash", "BangBang game bắn tăng"],
       inLanguage: "vi",
       description: PAGE_METADATA.home.description,
+    },
+    {
+      "@type": "Organization",
+      name: SITE_NAME,
+      url: SITE_URL,
+      logo: absoluteUrl("/images/og-image.jpg"),
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: FAQ_ITEMS.map((f) => ({
+        "@type": "Question",
+        name: f.question,
+        acceptedAnswer: { "@type": "Answer", text: f.answer },
+      })),
     },
     {
       "@type": "VideoGame",
@@ -60,6 +78,8 @@ export default function HomePage() {
       <TankShowcase />
       <HowToPlayPreview />
       <ActivitiesFeatures />
+      <AboutSection />
+      <FaqSection />
       <LegalSection />
     </main>
   );
