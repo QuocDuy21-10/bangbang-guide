@@ -6,6 +6,7 @@ import { HowToPlayPreview } from "@/components/landing/how-to-play-preview";
 import { ActivitiesFeatures } from "@/components/landing/activities-features";
 import { LegalSection } from "@/components/landing/legal-section";
 import { AboutSection } from "@/components/landing/about-section";
+import { ReviewsSection } from "@/components/landing/reviews-section";
 import { FaqSection } from "@/components/landing/faq-section";
 import { FAQ_ITEMS } from "@/data/faq";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -79,6 +80,7 @@ export default function HomePage() {
       <HowToPlayPreview />
       <ActivitiesFeatures />
       <AboutSection />
+      <ReviewsSection />
       <FaqSection />
       <LegalSection />
     </main>
