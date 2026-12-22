@@ -1,17 +1,30 @@
 "use client";
 
 import Link from "next/link";
+import { m, useReducedMotion } from "motion/react";
 import { ShieldCheck, ArrowRight } from "lucide-react";
 import { useSound } from "@/components/sound-provider";
 import { GAME_DISPLAY_HOST } from "@/data/game-content";
 
 export function LegalSection() {
   const { playClick, playHover } = useSound();
+  const prefersReducedMotion = useReducedMotion();
 
   return (
     <section id="phap-ly" className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
-      <div className="rounded-3xl border border-emerald-500/30 bg-gradient-to-br from-emerald-950/35 via-card to-card p-6 sm:p-8">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+      <m.div
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.25 }}
+        transition={{ duration: 0.4 }}
+        className="relative overflow-hidden rounded-3xl border border-emerald-500/30 bg-gradient-to-br from-emerald-950/40 via-card to-surface p-6 shadow-xl shadow-black/20 sm:p-8"
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-16 -right-16 h-56 w-56 rounded-full bg-emerald-400/[0.08] blur-3xl"
+        />
+
+        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-3xl">
             <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-xs font-bold text-emerald-300">
               <ShieldCheck className="h-4 w-4" />
@@ -46,14 +59,14 @@ export function LegalSection() {
               href="/phap-ly"
               onClick={playClick}
               onMouseEnter={playHover}
-              className="inline-flex items-center gap-2 rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-5 py-3 text-sm font-bold text-emerald-200 no-underline transition-colors hover:bg-emerald-500/25"
+              className="inline-flex items-center gap-2 rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-5 py-3 text-sm font-bold text-emerald-200 no-underline transition-all hover:-translate-y-0.5 hover:bg-emerald-500/25"
             >
               <span>Đọc chi tiết pháp lý</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
         </div>
-      </div>
+      </m.div>
     </section>
   );
 }

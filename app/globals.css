@@ -98,6 +98,61 @@ body {
   contain-intrinsic-size: auto 960px;
 }
 
+.section-divider {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(34, 211, 238, 0.22) 30%,
+    rgba(255, 77, 77, 0.2) 70%,
+    transparent 100%
+  );
+}
+
+/* Custom FAQ details summary without browser default triangle */
+details.faq-item > summary {
+  list-style: none;
+}
+details.faq-item > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Subtle light-sweep sheen for primary CTAs */
+.cta-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+@keyframes sheen-sweep {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-20deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cta-sheen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 45%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.28),
+      transparent
+    );
+    transform: translateX(-140%) skewX(-20deg);
+    pointer-events: none;
+  }
+
+  .cta-sheen:hover::after {
+    animation: sheen-sweep 0.75s ease-out;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

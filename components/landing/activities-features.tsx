@@ -22,8 +22,14 @@ export function ActivitiesFeatures() {
   const { playHover } = useSound();
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-      <div className="mb-8 text-center">
+    <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+      <m.div
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.25 }}
+        transition={{ duration: 0.4 }}
+        className="mb-10 text-center"
+      >
         <p className="m-0 text-xs font-bold tracking-widest text-cyan uppercase">
           Đã triển khai trong game
         </p>
@@ -34,10 +40,10 @@ export function ActivitiesFeatures() {
           Đầy đủ các chế độ chiến đấu, nâng cấp sức mạnh và kết nối cộng đồng
           để bạn thỏa sức trải nghiệm.
         </p>
-      </div>
+      </m.div>
 
       {/* Activities */}
-      <div className="mb-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {ACTIVITIES.map((act, idx) => {
           const Icon = ACTIVITY_ICONS[idx % ACTIVITY_ICONS.length];
           return (
@@ -48,10 +54,10 @@ export function ActivitiesFeatures() {
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.35, delay: idx * 0.05 }}
               onMouseEnter={playHover}
-              className="group rounded-2xl border border-line bg-card p-5 transition-colors hover:border-cyan/45 hover:bg-card-hover"
+              className="group relative overflow-hidden rounded-2xl border border-line bg-gradient-to-b from-card to-surface/90 p-5 transition-all duration-300 hover:-translate-y-1 hover:border-cyan/45 hover:bg-card-hover hover:shadow-xl hover:shadow-cyan/10"
             >
-              <div className="mb-3 flex items-center justify-between">
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-accent/15 text-accent transition-transform group-hover:scale-110">
+              <div className="mb-3.5 flex items-center justify-between">
+                <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-accent/25 bg-accent/15 text-accent transition-transform duration-300 group-hover:scale-110">
                   <Icon className="h-5 w-5" />
                 </span>
                 <span className="rounded-full border border-cyan/30 bg-cyan/10 px-2.5 py-0.5 text-[11px] font-bold text-cyan">
@@ -81,9 +87,9 @@ export function ActivitiesFeatures() {
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.35, delay: idx * 0.05 }}
               onMouseEnter={playHover}
-              className="flex items-start gap-4 rounded-2xl border border-line bg-surface/75 p-5 transition-colors hover:border-slate-500"
+              className="group flex items-start gap-4 rounded-2xl border border-line bg-surface/80 p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-cyan/35 hover:bg-card/85 hover:shadow-lg hover:shadow-black/20"
             >
-              <div className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-cyan/15 text-cyan">
+              <div className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-cyan/25 bg-cyan/15 text-cyan transition-transform duration-300 group-hover:scale-105">
                 <Icon className="h-5 w-5" />
               </div>
               <div>

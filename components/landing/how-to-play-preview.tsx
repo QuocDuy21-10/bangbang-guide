@@ -13,9 +13,14 @@ export function HowToPlayPreview() {
   return (
     <section
       id="huong-dan"
-      className="border-y border-line bg-surface/50 py-14"
+      className="relative overflow-hidden border-y border-line bg-surface/50 py-16"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 left-1/3 h-64 w-64 rounded-full bg-cyan/[0.05] blur-3xl"
+      />
+
+      <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <p className="m-0 text-xs font-bold tracking-widest text-cyan uppercase">
@@ -30,7 +35,7 @@ export function HowToPlayPreview() {
             href="/huong-dan-choi"
             onClick={playClick}
             onMouseEnter={playHover}
-            className="inline-flex w-fit items-center gap-1.5 rounded-xl border border-cyan/35 bg-cyan/10 px-4 py-2 text-xs font-bold text-cyan no-underline transition-colors hover:bg-cyan/20"
+            className="inline-flex w-fit items-center gap-1.5 rounded-xl border border-cyan/35 bg-cyan/10 px-4 py-2 text-xs font-bold text-cyan no-underline transition-all hover:-translate-y-0.5 hover:bg-cyan/20"
           >
             <BookOpen className="h-4 w-4" />
             <span>Xem tài liệu chi tiết</span>
@@ -44,10 +49,14 @@ export function HowToPlayPreview() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.4 }}
-            className="rounded-3xl border border-line bg-card p-6"
+            className="relative overflow-hidden rounded-3xl border border-line bg-gradient-to-b from-card to-surface/90 p-6 shadow-xl shadow-black/15 transition-colors hover:border-cyan/35"
           >
-            <div className="mb-4 flex items-center gap-2.5">
-              <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-cyan/15 text-cyan">
+            <span
+              aria-hidden
+              className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-transparent via-cyan/70 to-transparent"
+            />
+            <div className="mb-5 flex items-center gap-3">
+              <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-cyan/25 bg-cyan/15 text-cyan">
                 <Keyboard className="h-5 w-5" />
               </div>
               <div>
@@ -64,9 +73,9 @@ export function HowToPlayPreview() {
               {CONTROLS_PC.map((item) => (
                 <li
                   key={item.keys}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface/70 px-3.5 py-2.5 text-sm"
+                  className="flex items-center justify-between gap-3 rounded-xl border border-line/80 bg-bg/60 px-3.5 py-2.5 text-sm transition-colors hover:border-cyan/30"
                 >
-                  <kbd className="shrink-0 rounded-lg border border-slate-600 bg-slate-800 px-2.5 py-1 text-xs font-bold text-cyan">
+                  <kbd className="shrink-0 rounded-lg border border-slate-600 bg-slate-800/90 px-2.5 py-1 text-xs font-bold text-cyan shadow-sm">
                     {item.keys}
                   </kbd>
                   <span className="text-right text-slate-200">{item.action}</span>
@@ -80,10 +89,14 @@ export function HowToPlayPreview() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.4, delay: 0.08 }}
-            className="rounded-3xl border border-line bg-card p-6"
+            className="relative overflow-hidden rounded-3xl border border-line bg-gradient-to-b from-card to-surface/90 p-6 shadow-xl shadow-black/15 transition-colors hover:border-accent/35"
           >
-            <div className="mb-4 flex items-center gap-2.5">
-              <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-accent/15 text-accent">
+            <span
+              aria-hidden
+              className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-transparent via-accent/70 to-transparent"
+            />
+            <div className="mb-5 flex items-center gap-3">
+              <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-accent/25 bg-accent/15 text-accent">
                 <Smartphone className="h-5 w-5" />
               </div>
               <div>
@@ -100,7 +113,7 @@ export function HowToPlayPreview() {
               {CONTROLS_MOBILE.map((item) => (
                 <li
                   key={item.keys}
-                  className="flex flex-col gap-1 rounded-xl border border-line bg-surface/70 px-3.5 py-2.5 text-sm sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-1 rounded-xl border border-line/80 bg-bg/60 px-3.5 py-2.5 text-sm transition-colors hover:border-amber-400/30 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <span className="font-bold text-amber-300">{item.keys}</span>
                   <span className="text-slate-200 sm:text-right">
