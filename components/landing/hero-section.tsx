@@ -29,17 +29,17 @@ export function HeroSection() {
           </div>
 
           <h1 className="m-0 text-3xl leading-[1.15] font-extrabold tracking-tight text-white sm:text-5xl">
-            Game Bắn Tăng Huyền Thoại{" "}
+            Game Bắn Tank Huyền Thoại{" "}
             <span className="bg-gradient-to-r from-cyan via-sky-300 to-amber-300 bg-clip-text text-transparent">
-              BangBang Flash
+              Bang Bang Flash
             </span>{" "}
             Trên Web!
           </h1>
 
           <p className="mt-4 mb-6 text-base leading-relaxed text-slate-300 sm:text-lg">
-            Điều khiển những chiếc xe tăng siêu anh hùng quen thuộc, tung kỹ
-            năng mãn nhãn, săn Boss cùng bạn bè và tranh tài PvP kịch tính ngay
-            tại{" "}
+            Chơi lại game Bang Bang tuổi thơ: điều khiển những chiếc xe tăng
+            siêu anh hùng quen thuộc, tung kỹ năng mãn nhãn, săn Boss cùng bạn
+            bè và tranh tài PvP kịch tính ngay tại{" "}
             <a
               href={GAME_URL}
               target="_blank"
@@ -91,7 +91,7 @@ export function HeroSection() {
             <div className="relative aspect-[16/9] w-full">
               <Image
                 src="/images/hero-banner.jpg"
-                alt="Chiến trường BangBang Flash rực lửa"
+                alt="Chiến trường Bang Bang Flash rực lửa"
                 fill
                 preload
                 fetchPriority="high"

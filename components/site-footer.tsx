@@ -28,6 +28,12 @@ export function SiteFooter() {
               Hướng dẫn chơi
             </Link>
             <Link
+              href="/bang-xep-hang"
+              className="text-slate-300 no-underline hover:text-cyan"
+            >
+              Bảng xếp hạng
+            </Link>
+            <Link
               href="/cai-dat-pwa"
               className="text-slate-300 no-underline hover:text-cyan"
             >

@@ -27,6 +27,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.9,
     },
     {
+      url: absoluteUrl(PAGE_METADATA.leaderboard.path),
+      lastModified: SITE_LAST_MODIFIED,
+      changeFrequency: "daily",
+      priority: 0.8,
+    },
+    {
       url: absoluteUrl(PAGE_METADATA.installPwa.path),
       lastModified: SITE_LAST_MODIFIED,
       changeFrequency: "monthly",

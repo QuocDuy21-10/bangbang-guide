@@ -116,7 +116,7 @@ export function HowToPlayPreview() {
                 onClick={playClick}
                 className="inline-flex items-center gap-1.5 text-xs font-bold text-cyan no-underline hover:underline"
               >
-                <span>Hướng dẫn cài BangBang lên màn hình chính iPhone/Android</span>
+                <span>Hướng dẫn cài Bang Bang lên màn hình chính iPhone/Android</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
