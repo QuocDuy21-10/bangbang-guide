@@ -1,0 +1,62 @@
+import { cacheLife } from "next/cache";
+import { getGameUrl } from "@/lib/env";
+
+export interface LadderRow {
+  rank: number;
+  name: string;
+  level: number;
+  section: number;
+  points: number;
+  tankId: number | null;
+}
+
+export interface Ladder {
+  /** yyyymm */
+  season: number;
+  seasonNumber: number;
+  total: number;
+  rows: LadderRow[];
+}
+
+/** name, level and section are null for an anonymous review. */
+export interface Review {
+  id: number;
+  stars: number;
+  body: string;
+  at: string;
+  name: string | null;
+  level: number | null;
+  section: number | null;
+}
+
+export interface Reviews {
+  average: number | null;
+  count: number;
+  rows: Review[];
+}
+
+/** Null, never an error: a build or a page must not fail because the game server is down. */
+async function read<T>(path: string): Promise<T | null> {
+  try {
+    const res = await fetch(`${getGameUrl()}/api/site/${path}`, {
+      signal: AbortSignal.timeout(5000),
+    });
+    const data = res.ok ? await res.json() : null;
+    return data?.ok && Array.isArray(data.rows) ? data : null;
+  } catch {
+    return null;
+  }
+}
+
+// The null is cached like an answer, so a failure also clears itself on the next refresh, a minute later.
+export async function getLadder(): Promise<Ladder | null> {
+  "use cache";
+  cacheLife("minutes");
+  return read<Ladder>("ladder");
+}
+
+export async function getReviews(): Promise<Reviews | null> {
+  "use cache";
+  cacheLife("minutes");
+  return read<Reviews>("reviews");
+}

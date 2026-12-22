@@ -4,7 +4,7 @@ import { getGameDisplayHost, getSiteUrl } from "@/lib/env";
 export const SITE_URL = getSiteUrl();
 export const SITE_NAME = "BangBang Flash";
 export const SITE_LOCALE = "vi_VN";
-export const SITE_LAST_MODIFIED = "2026-12-20";
+export const SITE_LAST_MODIFIED = "2026-12-22";
 
 export const DEFAULT_TITLE =
   "BangBang Flash (Bang Bang Flash) — Game Bắn Tăng Online Miễn Phí Trên Web";
@@ -73,6 +73,12 @@ export const PAGE_METADATA = {
     title: "Hướng dẫn chơi cho tân thủ",
     description:
       "Tài liệu hướng dẫn tân thủ chơi BangBang Flash: cách điều khiển trên PC và điện thoại, các chế độ chơi PvP/PvE và mẹo chiến thắng.",
+  },
+  leaderboard: {
+    path: "/bang-xep-hang",
+    title: "Bảng xếp hạng RANK",
+    description:
+      "Top 100 người chơi Xếp Hạng BangBang Flash mùa này: huy chương từ Đồng tới Chỉ Huy, điểm rank và chiến tăng chính, cập nhật liên tục từ máy chủ game.",
   },
   installPwa: {
     path: "/cai-dat-pwa",
