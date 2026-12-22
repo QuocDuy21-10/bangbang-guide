@@ -1,18 +1,20 @@
 import type { Metadata } from "next";
-import { getGameDisplayHost, getSiteUrl } from "@/lib/env";
+import { getSiteUrl } from "@/lib/env";
 
 export const SITE_URL = getSiteUrl();
-export const SITE_NAME = "BangBang Flash";
+// Spelled with a space: that is what players type into Google.
+export const SITE_NAME = "Bang Bang Flash";
 export const SITE_LOCALE = "vi_VN";
 export const SITE_LAST_MODIFIED = "2026-12-22";
 
 export const DEFAULT_TITLE =
-  "BangBang Flash (Bang Bang Flash) — Game Bắn Tăng Online Miễn Phí Trên Web";
-export const DEFAULT_DESCRIPTION = `BangBang Flash (Bang Bang Flash) là game bắn tăng online: trải nghiệm lại huyền thoại BangBang ngay trên trình duyệt và điện thoại (PWA) tại ${getGameDisplayHost()}. Miễn phí 100%, không nạp thẻ, phục vụ mục đích học tập.`;
+  "Bang Bang Flash – Game Bắn Tank Bang Bang Online Miễn Phí";
+export const DEFAULT_DESCRIPTION = 
+  "Chơi game Bang Bang (BangBang) bắn tank ngay trên trình duyệt máy tính và điện thoại: đấu PvP, săn Boss, 95 xe tăng. Miễn phí, không nạp thẻ, dự án học tập.";
 
 export const OG_IMAGE_PATH = "/images/og-image.jpg";
 export const OG_IMAGE_ALT =
-  "BangBang Flash — Hướng dẫn chơi game bắn xe tăng huyền thoại trên Web & PWA";
+  "Bang Bang Flash — Game bắn xe tăng Bang Bang chơi trên web và điện thoại";
 
 export const OG_IMAGE = {
   url: OG_IMAGE_PATH,
@@ -70,26 +72,26 @@ export const PAGE_METADATA = {
   },
   howToPlay: {
     path: "/huong-dan-choi",
-    title: "Hướng dẫn chơi cho tân thủ",
+    title: "Hướng dẫn chơi Bang Bang cho tân thủ",
     description:
-      "Tài liệu hướng dẫn tân thủ chơi BangBang Flash: cách điều khiển trên PC và điện thoại, các chế độ chơi PvP/PvE và mẹo chiến thắng.",
+      "Hướng dẫn chơi game bắn tank Bang Bang Flash cho người mới: cách điều khiển trên PC và điện thoại, các chế độ PvP/PvE và mẹo chiến thắng.",
   },
   leaderboard: {
     path: "/bang-xep-hang",
-    title: "Bảng xếp hạng RANK",
+    title: "Bảng xếp hạng RANK Bang Bang",
     description:
-      "Top 100 người chơi Xếp Hạng BangBang Flash mùa này: huy chương từ Đồng tới Chỉ Huy, điểm rank và chiến tăng chính, cập nhật liên tục từ máy chủ game.",
+      "Top 100 người chơi Xếp Hạng Bang Bang Flash mùa này: huy chương từ Đồng tới Chỉ Huy, điểm rank và chiến tăng chính, cập nhật liên tục từ máy chủ game.",
   },
   installPwa: {
     path: "/cai-dat-pwa",
-    title: "Cài đặt PWA trên điện thoại",
+    title: "Cài game Bang Bang trên điện thoại",
     description:
-      "Hướng dẫn từng bước cài đặt game BangBang Flash về màn hình chính iPhone (Safari) và Android (Chrome) để chơi toàn màn hình mượt mà.",
+      "Hướng dẫn từng bước cài game Bang Bang Flash lên màn hình chính iPhone (Safari) và Android (Chrome) để chơi toàn màn hình mượt mà.",
   },
   legal: {
     path: "/phap-ly",
     title: "Thông tin pháp lý & Mục đích học tập",
     description:
-      "Tuyên bố pháp lý của dự án BangBang Flash: dự án học tập phi thương mại, hoàn toàn miễn phí, không thu phí hay nạp tiền.",
+      "Tuyên bố pháp lý của dự án Bang Bang Flash: dự án học tập phi thương mại, hoàn toàn miễn phí, không thu phí hay nạp tiền.",
   },
 } as const;

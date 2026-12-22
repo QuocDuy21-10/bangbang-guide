@@ -63,10 +63,10 @@ export default function HowToPlayPage() {
           Tài liệu tân thủ
         </span>
         <h1 className="mt-2 mb-2 text-3xl font-extrabold text-white sm:text-4xl">
-          Hướng Dẫn Chơi BangBang Flash
+          Hướng Dẫn Chơi Bang Bang Flash
         </h1>
         <p className="m-0 text-base text-slate-300">
-          Dù bạn là cựu binh từng gắn bó với BangBang hay người chơi mới, chỉ
+          Dù bạn là cựu binh từng gắn bó với Bang Bang hay người chơi mới, chỉ
           cần vài phút làm quen dưới đây là có thể làm chủ mọi chiến trường.
         </p>
       </div>

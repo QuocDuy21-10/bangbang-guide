@@ -108,7 +108,7 @@ export default async function LeaderboardPage() {
           Đấu Xếp Hạng
         </span>
         <h1 className="mt-2 mb-2 text-3xl font-extrabold text-white sm:text-4xl">
-          Bảng Xếp Hạng RANK
+          Bảng Xếp Hạng RANK Bang Bang
         </h1>
         {ladder && (
           <p className="m-0 text-base text-slate-300">

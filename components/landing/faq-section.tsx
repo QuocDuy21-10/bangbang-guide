@@ -4,7 +4,7 @@ export function FaqSection() {
   return (
     <section id="faq" className="mx-auto max-w-4xl px-4 py-14 sm:px-6">
       <h2 className="mt-0 mb-6 text-2xl font-extrabold text-white sm:text-3xl">
-        Câu Hỏi Thường Gặp Về BangBang Flash
+        Câu Hỏi Thường Gặp Về Bang Bang Flash
       </h2>
       <div className="space-y-3">
         {FAQ_ITEMS.map((item) => (

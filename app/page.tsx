@@ -11,6 +11,7 @@ import { FaqSection } from "@/components/landing/faq-section";
 import { FAQ_ITEMS } from "@/data/faq";
 import { JsonLd } from "@/components/seo/json-ld";
 import { GAME_URL } from "@/data/game-content";
+import { getReviews, type Reviews } from "@/lib/game-api";
 import {
   PAGE_METADATA,
   SITE_NAME,
@@ -24,14 +25,14 @@ export const metadata: Metadata = buildPageMetadata({
   useAbsoluteTitle: true,
 });
 
-const homeJsonLd = {
+const homeJsonLd = (reviews: Reviews | null) => ({
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "WebSite",
       name: SITE_NAME,
       url: SITE_URL,
-      alternateName: ["Bang Bang Flash", "BangBang game bắn tăng"],
+      alternateName: ["BangBang Flash"],
       inLanguage: "vi",
       description: PAGE_METADATA.home.description,
     },
@@ -39,7 +40,7 @@ const homeJsonLd = {
       "@type": "Organization",
       name: SITE_NAME,
       url: SITE_URL,
-      logo: absoluteUrl("/images/og-image.jpg"),
+      logo: absoluteUrl("/icon-192.png"),
     },
     {
       "@type": "FAQPage",
@@ -50,7 +51,9 @@ const homeJsonLd = {
       })),
     },
     {
-      "@type": "VideoGame",
+      // Google shows no app rating for a VideoGame alone, it has to be an app too.
+      "@type": ["VideoGame", "WebApplication"],
+      applicationCategory: "GameApplication",
       name: SITE_NAME,
       url: GAME_URL,
       description: PAGE_METADATA.home.description,
@@ -66,14 +69,22 @@ const homeJsonLd = {
         priceCurrency: "VND",
         availability: "https://schema.org/InStock",
       },
+      ...(reviews &&
+        reviews.average !== null && {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: reviews.average,
+            ratingCount: reviews.count,
+          },
+        }),
     },
   ],
-};
+});
 
-export default function HomePage() {
+export default async function HomePage() {
   return (
     <main>
-      <JsonLd data={homeJsonLd} />
+      <JsonLd data={homeJsonLd(await getReviews())} />
       <HeroSection />
       <BannerCarousel />
       <TankShowcase />

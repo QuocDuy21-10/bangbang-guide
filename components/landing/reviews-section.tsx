@@ -50,7 +50,7 @@ export async function ReviewsSection() {
   return (
     <section id="danh-gia" className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
       <h2 className="mt-0 mb-2 text-2xl font-extrabold text-white sm:text-3xl">
-        Người Chơi Đánh Giá BangBang Flash
+        Người Chơi Đánh Giá Bang Bang Flash
       </h2>
       {!reviews ? (
         <p className="m-0 text-sm text-slate-300">

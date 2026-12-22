@@ -133,7 +133,7 @@ export default function InstallPwaPage() {
       <header className="mb-4 flex items-center gap-4">
         <Image
           src="/icon-192.png"
-          alt="Biểu tượng BangBang Flash"
+          alt="Biểu tượng Bang Bang Flash"
           width={60}
           height={60}
           className="h-15 w-15 rounded-2xl border border-cyan/30"
@@ -145,7 +145,7 @@ export default function InstallPwaPage() {
             PWA · Không cần App Store / CH Play
           </span>
           <h1 className="mt-1 mb-0 text-2xl leading-tight font-extrabold text-white sm:text-3xl">
-            Cài BangBang Lên Màn Hình Chính
+            Cài Game Bang Bang Lên Màn Hình Chính
           </h1>
         </div>
       </header>
