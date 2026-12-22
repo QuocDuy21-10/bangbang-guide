@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { ReviewForm } from "@/components/landing/review-form";
 import { Stars } from "@/components/landing/stars";
 import { medalOf } from "@/data/ladder";
 import { getReviews, type Review } from "@/lib/game-api";
@@ -70,6 +71,8 @@ export async function ReviewsSection() {
           <span>{reviews.count.toLocaleString("vi-VN")} lượt đánh giá</span>
         </p>
       )}
+
+      <ReviewForm />
 
       {reviews && reviews.rows.length > 0 && (
         <ul className="mt-6 mb-0 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
