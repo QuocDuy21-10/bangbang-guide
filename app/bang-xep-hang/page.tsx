@@ -76,9 +76,7 @@ function PlayerRow({ row }: { row: LadderRow }) {
       <td className="hidden px-2 py-2.5 sm:px-3 text-slate-300 md:table-cell">
         {tank && (
           <span className="flex items-center gap-2">
-            {tank.image && (
-              <Image src={tank.image} alt="" width={32} height={32} />
-            )}
+            <Image src={tank.image} alt="" width={32} height={32} />
             {tank.name}
           </span>
         )}

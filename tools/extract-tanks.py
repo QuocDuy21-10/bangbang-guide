@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Extract official tank sprites from BangBang_Offline into public/images/tanks/.
+"""Extract official tank sprites from the game repo into public/images/tanks/.
 
-Also builds data/tank-roster.ts reflecting the exact 95 tanks documented in
-BangBang docs-local/remain-pvp.md (93 kitted + 2 BasicKit).
+Sprites come from BangBang_Offline, then from the Godot build for tanks it has no art for.
+Also builds data/tank-roster.ts with the 95 tanks documented in BangBang docs-local/remain-pvp.md.
 """
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ from PIL import Image
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 GAME_WWW = Path("/Users/dinhduy/Workspace/bangbang/BangBang_Offline/www")
+GODOT_LOBBY = Path("/Users/dinhduy/Workspace/bangbang/server/godot/a/l")
 CATALOG_PATH = GAME_WWW / "html5" / "m7_robo_ui_catalog.json"
 GARAGE_PATH = GAME_WWW / "html5" / "m8_garage_catalog.json"
 OUT_DIR = REPO_ROOT / "public" / "images" / "tanks"
@@ -44,16 +45,12 @@ AVATAR_KEY_OVERRIDES: dict[int, str] = {
 }
 
 # Tanks present in remain-pvp.md / registry.ts but absent from m8_garage_catalog.json.
-EXTRA_KITTED_TANKS: list[dict] = [
-    {"tankId": 10000068, "name": "Razor"},
-    {"tankId": 10000123, "name": "Lôi Đình"},
-]
-
-# 2 tanks currently using BasicKit (remain-pvp.md, updated 2026-12-19).
-BASIC_KIT_TANKS: list[dict] = [
-    {"tankId": 10000122, "name": "Xe #10000122"},
-    {"tankId": 10000124, "name": "Xe #10000124"},
-]
+EXTRA_TANKS: dict[int, str] = {
+    10000068: "Razor",
+    10000122: "Lăng Kính",
+    10000123: "Lôi Đình",
+    10000124: "Vô Hạn",
+}
 
 
 def normalize_to_canvas(img: Image.Image, size: int = CANVAS_SIZE, padding: int = PADDING) -> Image.Image:
@@ -116,6 +113,17 @@ def extract_asset_image(entry: dict) -> Optional[Image.Image]:
     return None
 
 
+def godot_portrait(godot_garage: dict, tank_id: int) -> Optional[Image.Image]:
+    """Return the portrait the Godot garage shows for a level 1 tank."""
+    # Column 10 of a level row is the skin id, as in client_godot/ui/garage_model.gd exterior().
+    skin_id = godot_garage["levels"][str(tank_id)]["1"][10]
+    src_path = GODOT_LOBBY / "t" / f"{godot_garage['faces'].get(str(skin_id))}.webp"
+    if not src_path.exists():
+        return None
+    with Image.open(src_path) as im:
+        return normalize_to_canvas(im)
+
+
 def score_candidate(logical_key: str, entry: dict) -> tuple[int, int]:
     """Prefer classic base PNG (03 > 05 > 04 > 01/02) over skin SWF, then larger SWF atlas."""
     stem = Path(logical_key).stem.lower()
@@ -151,6 +159,8 @@ def main() -> None:
         catalog = json.load(f)
     with GARAGE_PATH.open("r", encoding="utf-8") as f:
         garage = json.load(f)
+    with (GODOT_LOBBY / "garage.json").open("r", encoding="utf-8") as f:
+        godot_garage = json.load(f)
 
     assets: dict = catalog.get("assets", {})
     skin_names: dict[str, str] = catalog.get("skinNames", {})
@@ -212,15 +222,14 @@ def main() -> None:
         if m:
             by_prefix.setdefault(m.group(1), []).append((k, v))
 
-    # 4. Build full 95-tank roster (93 kitted + 2 BasicKit)
+    # 4. Build full 95-tank roster
     print("\nBuilding full 95-tank roster...")
     roster_entries: list[dict] = []
 
-    garage_tanks = sorted(garage["tanks"].items(), key=lambda x: int(x[0]))
-    for tid_str, tdata in garage_tanks:
-        tid = int(tid_str)
+    garage_tanks = {int(tid): tdata for tid, tdata in garage["tanks"].items()}
+    garage_tanks.update({tid: {"name": name} for tid, name in EXTRA_TANKS.items()})
+    for tid, tdata in garage_tanks.items():
         name = str(tdata.get("name") or f"Xe #{tid}").strip()
-        image_url: Optional[str] = None
         chosen_key: Optional[str] = None
 
         if tid in AVATAR_KEY_OVERRIDES:
@@ -239,72 +248,35 @@ def main() -> None:
                         chosen_key = ck
                         break
 
-        if chosen_key:
-            im = extract_asset_image(assets[chosen_key])
-            if im:
-                out_name = f"{tid}.png"
-                im.save(ROSTER_OUT_DIR / out_name, "PNG", optimize=True)
-                image_url = f"/images/tanks/roster/{out_name}"
+        im = extract_asset_image(assets[chosen_key]) if chosen_key else None
+        im = im or godot_portrait(godot_garage, tid)
+        if not im:
+            raise SystemExit(f"No portrait for tank {tid} ({name})")
+        out_name = f"{tid}.png"
+        im.save(ROSTER_OUT_DIR / out_name, "PNG", optimize=True)
+        roster_entries.append({"id": tid, "name": name, "image": f"/images/tanks/roster/{out_name}"})
 
-        roster_entries.append(
-            {
-                "id": tid,
-                "name": name,
-                "hasKit": True,
-                "image": image_url,
-            }
-        )
-
-    for extra in EXTRA_KITTED_TANKS:
-        roster_entries.append(
-            {
-                "id": extra["tankId"],
-                "name": extra["name"],
-                "hasKit": True,
-                "image": None,
-            }
-        )
-
-    for basic in BASIC_KIT_TANKS:
-        roster_entries.append(
-            {
-                "id": basic["tankId"],
-                "name": basic["name"],
-                "hasKit": False,
-                "image": None,
-            }
-        )
-
-    roster_entries.sort(key=lambda x: (not x["hasKit"], x["image"] is None, x["name"].lower()))
-
-    with_img = sum(1 for r in roster_entries if r["image"])
-    kitted_count = sum(1 for r in roster_entries if r["hasKit"])
-    basic_count = sum(1 for r in roster_entries if not r["hasKit"])
-
-    print(f"  Total roster: {len(roster_entries)} tanks ({kitted_count} kitted, {basic_count} BasicKit, {with_img} with sprite images)")
+    roster_entries.sort(key=lambda x: x["name"].lower())
+    print(f"  Total roster: {len(roster_entries)} tanks")
 
     # Write TypeScript module data/tank-roster.ts
     lines = [
         "// Auto-generated by tools/extract-tanks.py from BangBang docs-local/remain-pvp.md",
-        "// and BangBang_Offline asset catalogs. Do not edit counts manually.",
+        "// and the game's asset catalogs. Do not edit counts manually.",
         "",
         "export interface TankRosterEntry {",
         "  id: number;",
         "  name: string;",
-        "  hasKit: boolean;",
-        "  image: string | null;",
+        "  image: string;",
         "}",
         "",
         f"export const TOTAL_GAME_TANKS = {len(roster_entries)};",
-        f"export const KITTED_GAME_TANKS = {kitted_count};",
-        f"export const BASIC_GAME_TANKS = {basic_count};",
         "",
         "export const TANK_ROSTER: TankRosterEntry[] = [",
     ]
     for r in roster_entries:
-        img_literal = json.dumps(r["image"]) if r["image"] else "null"
         lines.append(
-            f"  {{ id: {r['id']}, name: {json.dumps(r['name'], ensure_ascii=False)}, hasKit: {'true' if r['hasKit'] else 'false'}, image: {img_literal} }},"
+            f"  {{ id: {r['id']}, name: {json.dumps(r['name'], ensure_ascii=False)}, image: {json.dumps(r['image'])} }},"
         )
     lines.append("];")
     lines.append("")
