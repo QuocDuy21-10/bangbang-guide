@@ -14,10 +14,13 @@ export interface Me {
 /** `message` is ready to show; `code` is the server's (AUTH, SESSION, NO_CHARACTER, RATE_LIMIT, ...). */
 export class SiteApiError extends Error {
   readonly code: string;
+  /** Set with code TURNSTILE: send the form again with a token for this key. */
+  readonly siteKey?: string;
 
-  constructor(code: string, message: string) {
+  constructor(code: string, message: string, siteKey?: string) {
     super(message);
     this.code = code;
+    this.siteKey = siteKey;
   }
 }
 
@@ -45,7 +48,8 @@ export async function siteApi<T>(path: string, body?: unknown): Promise<T> {
   if (!res.ok || !data?.ok) {
     throw new SiteApiError(
       data?.code ?? "SERVER",
-      data?.error ?? "Máy chủ đang bận, thử lại sau."
+      data?.error ?? "Máy chủ đang bận, thử lại sau.",
+      data?.siteKey
     );
   }
   return data as T;
