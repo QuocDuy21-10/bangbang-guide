@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import {
   ArrowLeft,
@@ -24,6 +24,7 @@ import {
   type Me,
   type OwnReview,
 } from "@/lib/site-client";
+import { askTurnstile } from "@/lib/turnstile";
 
 const BODY_MAX = 500;
 
@@ -136,6 +137,8 @@ export function ReviewForm({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState<OwnReview | null>(null);
+  /** Where Cloudflare shows its box when it wants a click. */
+  const check = useRef<HTMLDivElement>(null);
 
   const run = async (work: () => Promise<void>) => {
     playClick();
@@ -180,14 +183,20 @@ export function ReviewForm({
   const signIn = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
-    void run(async () =>
-      enter(
-        await siteApi<Me>("login", {
-          username: form.get("username"),
-          password: form.get("password"),
-        })
-      )
-    );
+    const body = {
+      username: form.get("username"),
+      password: form.get("password"),
+    };
+    void run(async () => {
+      try {
+        enter(await siteApi<Me>("login", body));
+      } catch (err) {
+        if (!(err instanceof SiteApiError) || !err.siteKey || !check.current)
+          throw err;
+        const turnstile = await askTurnstile(check.current, err.siteKey);
+        enter(await siteApi<Me>("login", { ...body, turnstile }));
+      }
+    });
   };
 
   const signOut = () =>
@@ -439,6 +448,8 @@ export function ReviewForm({
               <Lock aria-hidden className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
               Mật khẩu gửi thẳng tới máy chủ game, trang này không lưu.
             </p>
+
+            <div ref={check} className="empty:hidden" />
 
             <div className="flex flex-wrap gap-2.5 pt-1">
               <button type="submit" className={PRIMARY} disabled={busy}>
