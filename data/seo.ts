@@ -86,7 +86,7 @@ export const PAGE_METADATA = {
     path: "/cai-dat-pwa",
     title: "Cài game Bang Bang trên điện thoại",
     description:
-      "Hướng dẫn từng bước cài game Bang Bang Flash lên màn hình chính iPhone (Safari) và Android (Chrome) để chơi toàn màn hình mượt mà.",
+      "Hướng dẫn từng bước cài game Bang Bang Flash lên màn hình chính iPhone và Android bằng Chrome để chơi toàn màn hình mượt mà.",
   },
   legal: {
     path: "/phap-ly",

@@ -42,15 +42,15 @@ const pwaJsonLd = {
           name: "Không thấy nút menu hoặc Chia sẻ trên iPhone?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Nếu thanh địa chỉ bị ẩn, chạm vào mép dưới màn hình để nó hiện lại. Trên iOS cũ hơn, nút Chia sẻ nằm ngay trên thanh công cụ của Safari, bấm thẳng vào đó rồi làm tiếp từ bước 3.",
+            text: "Trên Safari, nếu thanh địa chỉ bị ẩn, chạm vào mép dưới màn hình để nó hiện lại. Trên iOS cũ hơn, nút Chia sẻ nằm ngay trên thanh công cụ của Safari, bấm thẳng vào đó rồi làm tiếp từ bước 2.",
           },
         },
         {
           "@type": "Question",
-          name: "Đang dùng Chrome hoặc trình duyệt khác trên iPhone?",
+          name: "Đang dùng Safari hoặc trình duyệt khác trên iPhone?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: `Trên iPhone/iPad, bạn nên mở lại trang ${GAME_DISPLAY_HOST} bằng Safari rồi làm theo các bước trên để có chế độ toàn màn hình chuẩn nhất.`,
+            text: `Safari cũng cài được: bấm nút menu ☰ ở bên trái thanh địa chỉ, chọn Chia sẻ rồi làm tiếp từ bước 2. Nếu dùng trình duyệt khác, bạn nên mở lại trang ${GAME_DISPLAY_HOST} bằng Chrome hoặc Safari.`,
           },
         },
         {
@@ -173,13 +173,13 @@ export default function InstallPwaPage() {
           id="ios-title"
           className="mt-0 mb-4 text-xl font-extrabold text-white"
         >
-          1. Hướng dẫn cho iPhone / iPad (Dùng Safari)
+          1. Hướng dẫn cho iPhone / iPad (Dùng Chrome)
         </h2>
 
         <ol className="m-0 list-none p-0">
           <StepItem id="b1" step={1}>
             <p className="m-0">
-              Mở trình duyệt <b className="text-white">Safari</b>, truy cập{" "}
+              Mở trình duyệt <b className="text-white">Chrome</b>, truy cập{" "}
               <a
                 href={GAME_URL}
                 target="_blank"
@@ -188,45 +188,29 @@ export default function InstallPwaPage() {
               >
                 {GAME_DISPLAY_HOST}
               </a>{" "}
-              rồi bấm nút <b className="whitespace-nowrap text-white">menu ☰</b>{" "}
-              (hoặc biểu tượng ở bên trái thanh địa chỉ).
+              rồi bấm nút{" "}
+              <b className="whitespace-nowrap text-white">
+                Chia sẻ <ShareIcon />
+              </b>{" "}
+              ở bên trái thanh địa chỉ.
             </p>
             <p className="m-0 text-sm text-muted">
-              Lưu ý: Nên dùng Safari để chắc chắn có mục Thêm vào Màn hình chính.
+              Dùng Safari? Bấm nút <b className="whitespace-nowrap">menu ☰</b> ở
+              bên trái thanh địa chỉ, chọn <b>Chia sẻ</b> rồi làm tiếp từ bước 2.
             </p>
             <figure className="mt-3">
               <Image
                 src="/img/step-1.webp"
                 width={900}
-                height={926}
+                height={1092}
                 sizes="(max-width: 768px) 100vw, 680px"
-                alt="Nút menu bên trái thanh địa chỉ Safari"
+                alt="Nút Chia sẻ bên trái thanh địa chỉ Chrome trên iPhone"
                 className="block h-auto w-full rounded-xl border border-line"
               />
             </figure>
           </StepItem>
 
           <StepItem id="b2" step={2}>
-            <p className="m-0">
-              Chọn mục{" "}
-              <b className="whitespace-nowrap text-white">
-                Chia sẻ <ShareIcon />
-              </b>
-              .
-            </p>
-            <figure className="mt-3">
-              <Image
-                src="/img/step-2.webp"
-                width={900}
-                height={1248}
-                sizes="(max-width: 768px) 100vw, 680px"
-                alt="Mục Chia sẻ trong menu Safari"
-                className="block h-auto w-full rounded-xl border border-line"
-              />
-            </figure>
-          </StepItem>
-
-          <StepItem id="b3" step={3}>
             <p className="m-0">
               Chọn{" "}
               <b className="whitespace-nowrap text-white">
@@ -240,9 +224,9 @@ export default function InstallPwaPage() {
             </p>
             <figure className="mt-3">
               <Image
-                src="/img/step-3.webp"
+                src="/img/step-2.webp"
                 width={900}
-                height={1443}
+                height={1588}
                 sizes="(max-width: 768px) 100vw, 680px"
                 alt="Mục Thêm vào Màn hình chính"
                 className="block h-auto w-full rounded-xl border border-line"
@@ -250,7 +234,7 @@ export default function InstallPwaPage() {
             </figure>
           </StepItem>
 
-          <StepItem id="b4" step={4}>
+          <StepItem id="b3" step={3}>
             <p className="m-0">
               Giữ công tắc{" "}
               <b className="whitespace-nowrap text-white">
@@ -260,9 +244,9 @@ export default function InstallPwaPage() {
             </p>
             <figure className="mt-3">
               <Image
-                src="/img/step-4.webp"
+                src="/img/step-3.webp"
                 width={900}
-                height={818}
+                height={780}
                 sizes="(max-width: 768px) 100vw, 680px"
                 alt="Công tắc Mở dưới dạng ứng dụng web và nút Thêm"
                 className="block h-auto w-full rounded-xl border border-line"
@@ -270,12 +254,22 @@ export default function InstallPwaPage() {
             </figure>
           </StepItem>
 
-          <StepItem id="b5" step={5}>
+          <StepItem id="b4" step={4}>
             <p className="m-0">
               Quay ra màn hình chính, mở biểu tượng{" "}
               <b className="text-white">Bang Bang</b>, xoay ngang điện thoại và
               chiến thôi!
             </p>
+            <figure className="mt-3">
+              <Image
+                src="/img/step-4.webp"
+                width={714}
+                height={540}
+                sizes="(max-width: 768px) 100vw, 680px"
+                alt="Biểu tượng Bang Bang trên màn hình chính iPhone"
+                className="block h-auto w-full rounded-xl border border-line"
+              />
+            </figure>
           </StepItem>
         </ol>
       </section>
@@ -332,21 +326,23 @@ export default function InstallPwaPage() {
               Không thấy nút menu hoặc Chia sẻ trên iPhone?
             </summary>
             <p className="mt-2 mb-0 text-sm text-slate-300">
-              Nếu thanh địa chỉ bị ẩn, chạm vào mép dưới màn hình để nó hiện
-              lại. Trên iOS cũ hơn, nút Chia sẻ <ShareIcon /> nằm ngay trên
-              thanh công cụ của Safari, bấm thẳng vào đó rồi làm tiếp từ bước 3.
+              Trên Safari, nếu thanh địa chỉ bị ẩn, chạm vào mép dưới màn hình
+              để nó hiện lại. Trên iOS cũ hơn, nút Chia sẻ <ShareIcon /> nằm
+              ngay trên thanh công cụ của Safari, bấm thẳng vào đó rồi làm tiếp
+              từ bước 2.
             </p>
           </details>
 
           <details className="rounded-2xl border border-line bg-card px-4 py-3.5">
             <summary className="cursor-pointer font-bold text-white">
-              Đang dùng Chrome hoặc trình duyệt khác trên iPhone?
+              Đang dùng Safari hoặc trình duyệt khác trên iPhone?
             </summary>
             <p className="mt-2 mb-0 text-sm text-slate-300">
-              Trên iPhone/iPad, bạn nên mở lại trang{" "}
-              <strong className="text-white">{GAME_DISPLAY_HOST}</strong> bằng{" "}
-              <strong className="text-white">Safari</strong> rồi làm theo các
-              bước trên để có chế độ toàn màn hình chuẩn nhất.
+              <strong className="text-white">Safari</strong> cũng cài được: bấm
+              nút menu ☰ ở bên trái thanh địa chỉ, chọn Chia sẻ rồi làm tiếp từ
+              bước 2. Nếu dùng trình duyệt khác, bạn nên mở lại trang{" "}
+              <strong className="text-white">{GAME_DISPLAY_HOST}</strong> bằng
+              Chrome hoặc Safari.
             </p>
           </details>
 
