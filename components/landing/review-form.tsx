@@ -1,12 +1,10 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import {
-  ArrowLeft,
   CheckCircle2,
   EyeOff,
-  Lock,
   LogOut,
   MessageSquarePlus,
   Send,
@@ -16,15 +14,17 @@ import {
   UserCheck,
   X,
 } from "lucide-react";
+import { FIELD, PRIMARY, SECONDARY } from "@/components/form-styles";
+import { GameLogin } from "@/components/game-login";
 import { Stars } from "@/components/landing/stars";
 import { useSound } from "@/components/sound-provider";
 import {
   SiteApiError,
+  errorText,
   siteApi,
   type Me,
   type OwnReview,
 } from "@/lib/site-client";
-import { askTurnstile } from "@/lib/turnstile";
 
 const BODY_MAX = 500;
 
@@ -35,16 +35,6 @@ const STAR_LABELS: Record<number, string> = {
   4: "Rất hay",
   5: "Xuất sắc!",
 };
-
-const PRIMARY =
-  "cta-sheen inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-accent to-orange-500 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-accent/25 transition-all hover:scale-[1.02] hover:shadow-accent/40 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60 disabled:hover:scale-100";
-
-const SECONDARY =
-  "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-line bg-card px-4 py-2.5 text-sm font-bold text-slate-200 transition-colors hover:border-slate-500 hover:bg-card-hover disabled:cursor-wait disabled:opacity-60";
-
-// text-base: iOS zooms in on smaller fields.
-const FIELD =
-  "w-full rounded-xl border border-line bg-bg/80 px-3.5 py-2.5 text-base font-normal text-white placeholder:text-slate-500 transition-colors focus:border-cyan focus:ring-2 focus:ring-cyan/20 focus:outline-none";
 
 const SENT_NOTE: Record<OwnReview["status"], string> = {
   pending: "Đã gửi, cảm ơn bạn! Đánh giá ẩn danh sẽ hiện sau khi được duyệt.",
@@ -137,8 +127,6 @@ export function ReviewForm({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState<OwnReview | null>(null);
-  /** Where Cloudflare shows its box when it wants a click. */
-  const check = useRef<HTMLDivElement>(null);
 
   const run = async (work: () => Promise<void>) => {
     playClick();
@@ -147,9 +135,7 @@ export function ReviewForm({
     try {
       await work();
     } catch (e) {
-      setError(
-        e instanceof SiteApiError ? e.message : "Có lỗi xảy ra, thử lại sau."
-      );
+      setError(errorText(e));
     } finally {
       setBusy(false);
     }
@@ -162,6 +148,7 @@ export function ReviewForm({
   };
 
   const enter = (me: Me) => {
+    setError(null);
     setPlayer(me.player);
     // A draft written before the session ran out wins over the stored review.
     if (me.review && !stars && !body) {
@@ -179,25 +166,6 @@ export function ReviewForm({
       if (me.player) enter(me);
       else setView("choose");
     });
-
-  const signIn = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const form = new FormData(e.currentTarget);
-    const body = {
-      username: form.get("username"),
-      password: form.get("password"),
-    };
-    void run(async () => {
-      try {
-        enter(await siteApi<Me>("login", body));
-      } catch (err) {
-        if (!(err instanceof SiteApiError) || !err.siteKey || !check.current)
-          throw err;
-        const turnstile = await askTurnstile(check.current, err.siteKey);
-        enter(await siteApi<Me>("login", { ...body, turnstile }));
-      }
-    });
-  };
 
   const signOut = () =>
     run(async () => {
@@ -396,74 +364,13 @@ export function ReviewForm({
         )}
 
         {view === "login" && (
-          <m.form
-            key="login"
-            {...motionProps}
-            onSubmit={signIn}
-            className="space-y-3.5"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="m-0 text-base font-extrabold text-white">
-                Đăng nhập tài khoản game
-              </h3>
-              <button
-                type="button"
-                onClick={() => goTo("choose")}
-                className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-muted transition-colors hover:bg-white/5 hover:text-white"
-              >
-                <ArrowLeft aria-hidden className="h-3.5 w-3.5" />
-                Quay lại
-              </button>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              <label className="block text-xs font-bold text-slate-200">
-                Tài khoản game
-                <input
-                  name="username"
-                  required
-                  maxLength={64}
-                  autoComplete="username"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  placeholder="Nhập tên đăng nhập"
-                  className={`mt-1.5 ${FIELD}`}
-                />
-              </label>
-              <label className="block text-xs font-bold text-slate-200">
-                Mật khẩu
-                <input
-                  name="password"
-                  type="password"
-                  required
-                  maxLength={256}
-                  autoComplete="current-password"
-                  placeholder="••••••••"
-                  className={`mt-1.5 ${FIELD}`}
-                />
-              </label>
-            </div>
-
-            <p className="m-0 flex items-center gap-1.5 text-xs text-muted">
-              <Lock aria-hidden className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
-              Mật khẩu gửi thẳng tới máy chủ game, trang này không lưu.
-            </p>
-
-            <div ref={check} className="empty:hidden" />
-
-            <div className="flex flex-wrap gap-2.5 pt-1">
-              <button type="submit" className={PRIMARY} disabled={busy}>
-                {busy ? "Đang đăng nhập..." : "Đăng nhập & tiếp tục"}
-              </button>
-              <button
-                type="button"
-                className={SECONDARY}
-                onClick={() => goTo("closed")}
-              >
-                Hủy
-              </button>
-            </div>
-          </m.form>
+          <m.div key="login" {...motionProps}>
+            <GameLogin
+              onSignedIn={enter}
+              onBack={() => goTo("choose")}
+              onCancel={() => goTo("closed")}
+            />
+          </m.div>
         )}
 
         {view === "write" && (

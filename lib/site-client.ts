@@ -1,3 +1,4 @@
+import type { BugArea } from "@/data/bug-places";
 import { GAME_URL } from "@/data/game-content";
 
 export interface OwnReview {
@@ -9,6 +10,15 @@ export interface OwnReview {
 export interface Me {
   player: { name: string; level: number; section: number } | null;
   review: OwnReview | null;
+}
+
+export interface OwnBug {
+  id: number;
+  area: BugArea;
+  place: string;
+  status: "pending" | "approved" | "fixing" | "fixed" | "rejected";
+  at: string;
+  images: number;
 }
 
 /** `message` is ready to show; `code` is the server's (AUTH, SESSION, NO_CHARACTER, RATE_LIMIT, ...). */
@@ -24,7 +34,10 @@ export class SiteApiError extends Error {
   }
 }
 
-/** Browser only: straight to the game server with its bb_site cookie. A body makes it a POST. */
+export const errorText = (err: unknown): string =>
+  err instanceof SiteApiError ? err.message : "Có lỗi xảy ra, thử lại sau.";
+
+/** Browser only: straight to the game server with its bb_site cookie. A body makes it a POST; a Blob goes as it is. */
 export async function siteApi<T>(path: string, body?: unknown): Promise<T> {
   let res: Response;
   try {
@@ -34,8 +47,11 @@ export async function siteApi<T>(path: string, body?: unknown): Promise<T> {
         ? {}
         : {
             method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify(body),
+            headers: {
+              "content-type":
+                body instanceof Blob ? body.type : "application/json",
+            },
+            body: body instanceof Blob ? body : JSON.stringify(body),
           }),
     });
   } catch {
