@@ -24,6 +24,9 @@ export class SiteApiError extends Error {
   }
 }
 
+export const errorText = (err: unknown): string =>
+  err instanceof SiteApiError ? err.message : "Có lỗi xảy ra, thử lại sau.";
+
 /** Browser only: straight to the game server with its bb_site cookie. A body makes it a POST. */
 export async function siteApi<T>(path: string, body?: unknown): Promise<T> {
   let res: Response;
