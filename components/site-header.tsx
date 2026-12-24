@@ -12,6 +12,7 @@ const NAV_LINKS = [
   { href: "/", label: "Trang chủ" },
   { href: "/huong-dan-choi", label: "Hướng dẫn chơi" },
   { href: "/bang-xep-hang", label: "Xếp hạng" },
+  { href: "/bao-loi", label: "Báo lỗi" },
   { href: "/cai-dat-pwa", label: "Cài trên điện thoại" },
   { href: "/phap-ly", label: "Pháp lý" },
 ];
@@ -41,11 +42,11 @@ export function SiteHeader() {
             className="h-9.5 w-9.5 rounded-xl border border-cyan/30 shadow-md shadow-cyan/10"
             loading="eager"
           />
-          <div className="leading-tight">
+          <div className="leading-tight lg:whitespace-nowrap">
             <span className="block text-base font-extrabold tracking-tight text-white">
               BangBang <span className="text-cyan">Flash</span>
             </span>
-            <span className="hidden text-[11px] font-medium text-muted sm:block">
+            <span className="hidden text-[11px] font-medium text-muted sm:block lg:hidden xl:block">
               Huyền thoại bắn tăng Web
             </span>
           </div>
@@ -64,7 +65,7 @@ export function SiteHeader() {
                 aria-current={active ? "page" : undefined}
                 onClick={playClick}
                 onMouseEnter={playHover}
-                className={`rounded-lg px-3.5 py-2 text-sm whitespace-nowrap font-semibold no-underline transition-colors ${
+                className={`rounded-lg px-2 py-2 text-sm whitespace-nowrap xl:px-3.5 font-semibold no-underline transition-colors ${
                   active
                     ? "bg-cyan/15 text-cyan"
                     : "text-muted hover:bg-white/5 hover:text-white"
@@ -101,7 +102,7 @@ export function SiteHeader() {
             rel="noopener noreferrer"
             onClick={playLaunch}
             onMouseEnter={playHover}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-accent to-orange-500 px-3.5 py-2 text-sm font-bold text-white no-underline shadow-lg shadow-accent/25 transition-transform hover:scale-[1.03] active:scale-[0.98]"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-accent to-orange-500 px-3.5 py-2 text-sm font-bold text-white no-underline shadow-lg lg:whitespace-nowrap shadow-accent/25 transition-transform hover:scale-[1.03] active:scale-[0.98]"
           >
             <Gamepad2 className="h-4 w-4" />
             <span>Chơi Ngay</span>

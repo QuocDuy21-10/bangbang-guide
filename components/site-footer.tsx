@@ -34,6 +34,12 @@ export function SiteFooter() {
               Bảng xếp hạng
             </Link>
             <Link
+              href="/bao-loi"
+              className="text-slate-300 no-underline hover:text-cyan"
+            >
+              Báo lỗi
+            </Link>
+            <Link
               href="/cai-dat-pwa"
               className="text-slate-300 no-underline hover:text-cyan"
             >
