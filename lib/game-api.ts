@@ -35,6 +35,17 @@ export interface Reviews {
   rows: Review[];
 }
 
+/** How many bugs of a player were approved, and how far the fixes are. */
+export interface BugHunter {
+  rank: number;
+  name: string;
+  level: number;
+  total: number;
+  waiting: number;
+  fixing: number;
+  fixed: number;
+}
+
 /** Null, never an error: a build or a page must not fail because the game server is down. */
 async function read<T>(path: string): Promise<T | null> {
   try {
@@ -59,4 +70,10 @@ export async function getReviews(): Promise<Reviews | null> {
   "use cache";
   cacheLife("minutes");
   return read<Reviews>("reviews");
+}
+
+export async function getBugHunters(): Promise<{ rows: BugHunter[] } | null> {
+  "use cache";
+  cacheLife("minutes");
+  return read<{ rows: BugHunter[] }>("bug-hunters");
 }

@@ -19,7 +19,7 @@ const contentSecurityPolicy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline' ${TURNSTILE}${devScripts}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data:",
+  "img-src 'self' data: blob:", // blob: previews the pictures of a bug report
   `connect-src ${connections}`,
   `frame-src ${TURNSTILE}`,
   "object-src 'none'",
