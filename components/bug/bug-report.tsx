@@ -110,6 +110,7 @@ export function BugReport() {
   const send = (e: FormEvent) => {
     e.preventDefault();
     void run("Đang gửi báo cáo...", async () => {
+      setSent(null); // the last thank-you must not stand beside an error of this one
       const known = BUG_PLACES.find((p) => p.label === place.trim());
       const { report } = await siteApi<{ report: OwnBug }>("bugs", {
         area: known?.area ?? area ?? "other",
