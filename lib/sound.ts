@@ -129,3 +129,62 @@ export function playLaunchSound(): void {
   osc.stop(now + 0.23);
   sub.stop(now + 0.23);
 }
+
+/** A recording in public/sounds, named wheel-<name>.mp3. */
+export type FileSound = "music" | "tick" | "result";
+
+const recordings = new Map<FileSound, Promise<AudioBuffer>>();
+const playing = new Set<() => void>();
+
+function load(ctx: AudioContext, name: FileSound): Promise<AudioBuffer> {
+  let recording = recordings.get(name);
+  if (!recording) {
+    recording = fetch(`/sounds/wheel-${name}.mp3`)
+      .then((res) => {
+        if (!res.ok) throw new Error(`sound ${name}: ${res.status}`);
+        return res.arrayBuffer();
+      })
+      .then((data) => ctx.decodeAudioData(data));
+    // A failed download is tried again next time.
+    recording.catch(() => recordings.delete(name));
+    recordings.set(name, recording);
+  }
+  return recording;
+}
+
+/** Call from a click, which is also what lets the browser play sound later. */
+export function loadFileSounds(): void {
+  const ctx = getAudioContext();
+  if (!ctx) return;
+  for (const name of ["music", "tick", "result"] as const)
+    load(ctx, name).catch(() => {});
+}
+
+/** Returns what stops it, even before it has loaded. */
+export function playFileSound(name: FileSound): () => void {
+  const ctx = getAudioContext();
+  if (!ctx) return () => {};
+  let source: AudioBufferSourceNode | null = null;
+  let stopped = false;
+  const stop = () => {
+    stopped = true;
+    source?.stop();
+    playing.delete(stop);
+  };
+  playing.add(stop);
+  load(ctx, name)
+    .then((buffer) => {
+      if (stopped) return;
+      source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.connect(ctx.destination);
+      source.onended = () => playing.delete(stop);
+      source.start();
+    })
+    .catch(() => playing.delete(stop));
+  return stop;
+}
+
+export function stopFileSounds(): void {
+  playing.forEach((stop) => stop());
+}

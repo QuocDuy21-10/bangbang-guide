@@ -3,9 +3,12 @@
 import React, { createContext, useContext, useSyncExternalStore } from "react";
 import {
   playClickSound,
+  playFileSound,
   playHoverSound,
   playLaunchSound,
   playSelectSound,
+  stopFileSounds,
+  type FileSound,
 } from "@/lib/sound";
 
 interface SoundContextValue {
@@ -15,6 +18,7 @@ interface SoundContextValue {
   playHover: () => void;
   playSelect: () => void;
   playLaunch: () => void;
+  playFile: (name: FileSound) => () => void;
 }
 
 const SoundContext = createContext<SoundContextValue>({
@@ -24,6 +28,7 @@ const SoundContext = createContext<SoundContextValue>({
   playHover: () => {},
   playSelect: () => {},
   playLaunch: () => {},
+  playFile: () => () => {},
 });
 
 const STORAGE_KEY = "bb_sound_enabled";
@@ -67,6 +72,8 @@ export function SoundProvider({ children }: { children: React.ReactNode }) {
     window.dispatchEvent(new Event(SOUND_EVENT));
     if (next) {
       playClickSound();
+    } else {
+      stopFileSounds();
     }
   };
 
@@ -85,6 +92,7 @@ export function SoundProvider({ children }: { children: React.ReactNode }) {
     playLaunch: () => {
       if (enabled) playLaunchSound();
     },
+    playFile: (name) => (enabled ? playFileSound(name) : () => {}),
   };
 
   return (

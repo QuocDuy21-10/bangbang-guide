@@ -22,6 +22,7 @@ import {
   siteApi,
   type CheckinState,
 } from "@/lib/site-client";
+import { loadFileSounds } from "@/lib/sound";
 
 const PANEL =
   "rounded-3xl border border-line bg-card/90 p-5 shadow-xl shadow-black/15 sm:p-6";
@@ -46,7 +47,7 @@ function getClientToday(): string {
 
 /** The calendar and the wheel. `children` is the table of odds, drawn on the server. */
 export function CheckinEvent({ children }: { children: ReactNode }) {
-  const { playClick, playSelect } = useSound();
+  const { playClick } = useSound();
   const still = useReducedMotion() ?? false;
   const { status, player, openAuth, signOut, handleSessionExpired } = useAuth();
   const [state, setState] = useState<CheckinState | null>(null);
@@ -159,6 +160,7 @@ export function CheckinEvent({ children }: { children: ReactNode }) {
       });
       return;
     }
+    loadFileSounds();
     return run(async () => {
       let prize: string;
       try {
@@ -181,7 +183,6 @@ export function CheckinEvent({ children }: { children: ReactNode }) {
       if (index >= 0) setAngle((now) => turnTo(now, index));
       if (index >= 0 && !still)
         await new Promise((done) => setTimeout(done, SPIN_MS));
-      playSelect();
       setWon(prize);
     });
   };
