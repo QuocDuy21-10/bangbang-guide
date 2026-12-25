@@ -84,9 +84,9 @@ export const PAGE_METADATA = {
   },
   bugReport: {
     path: "/bao-loi",
-    title: "Báo lỗi game Bang Bang, nhận giftcode",
+    title: "Báo lỗi game Bang Bang, nhận quà",
     description:
-      "Gặp lỗi khi chơi Bang Bang Flash? Gửi ảnh và mô tả lỗi bằng tài khoản game, lỗi được duyệt nhận giftcode qua hòm thư và lên bảng vinh danh.",
+      "Gặp lỗi khi chơi Bang Bang Flash? Gửi ảnh và mô tả lỗi bằng tài khoản game, lỗi được duyệt nhận quà qua hòm thư và lên bảng vinh danh.",
   },
   checkin: {
     path: "/diem-danh",

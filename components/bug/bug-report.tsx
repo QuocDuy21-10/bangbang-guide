@@ -145,7 +145,7 @@ export function BugReport() {
             <p className="mt-0 mb-4 flex items-start gap-2.5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm font-bold text-emerald-300">
               <CheckCircle2 aria-hidden className="h-5 w-5 shrink-0" />
               Đã gửi báo cáo #{sent.id}, cảm ơn bạn! Lỗi được duyệt sẽ có
-              giftcode trong hòm thư game.
+              quà trong hòm thư game.
             </p>
           )}
         </div>
