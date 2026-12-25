@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Be_Vietnam_Pro } from "next/font/google";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { AuthProvider } from "@/components/auth/auth-provider";
 import { MotionProvider } from "@/components/motion-provider";
 import { SoundProvider } from "@/components/sound-provider";
 import { SiteHeader } from "@/components/site-header";
@@ -83,9 +84,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="m-0 flex min-h-screen flex-col bg-bg text-text antialiased">
         <MotionProvider>
           <SoundProvider>
-            <SiteHeader />
-            <div className="flex-1">{children}</div>
-            <SiteFooter />
+            <AuthProvider>
+              <SiteHeader />
+              <div className="flex-1">{children}</div>
+              <SiteFooter />
+            </AuthProvider>
           </SoundProvider>
         </MotionProvider>
         <WebVitals />
