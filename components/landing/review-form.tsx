@@ -14,8 +14,8 @@ import {
   UserCheck,
   X,
 } from "lucide-react";
+import { useAuth } from "@/components/auth/auth-provider";
 import { FIELD, PRIMARY, SECONDARY } from "@/components/form-styles";
-import { GameLogin } from "@/components/game-login";
 import { Stars } from "@/components/landing/stars";
 import { useSound } from "@/components/sound-provider";
 import {
@@ -117,11 +117,9 @@ export function ReviewForm({
 }) {
   const { playClick, playHover, playSelect } = useSound();
   const prefersReducedMotion = useReducedMotion();
-  const [view, setView] = useState<"closed" | "choose" | "login" | "write">(
-    "closed"
-  );
-  /** Null while writing = the review goes out anonymous. */
-  const [player, setPlayer] = useState<Me["player"]>(null);
+  const { player, review: storedReview, openAuth, signOut, refresh, handleSessionExpired } =
+    useAuth();
+  const [view, setView] = useState<"closed" | "choose" | "write">("closed");
   const [stars, setStars] = useState(0);
   const [body, setBody] = useState("");
   const [busy, setBusy] = useState(false);
@@ -147,30 +145,34 @@ export function ReviewForm({
     setView(next);
   };
 
-  const enter = (me: Me) => {
+  const enterFromMe = (me: Me | null) => {
     setError(null);
-    setPlayer(me.player);
-    // A draft written before the session ran out wins over the stored review.
-    if (me.review && !stars && !body) {
+    // A draft written before signing in wins over the stored review.
+    if (me?.review && !stars && !body) {
       setStars(me.review.stars);
       setBody(me.review.body);
     }
     setView("write");
   };
 
-  // Only now, not on page load: visitors who just read cost the game server nothing.
-  const open = () =>
-    run(async () => {
-      setSent(null);
-      const me = await siteApi<Me>("me");
-      if (me.player) enter(me);
-      else setView("choose");
-    });
+  const open = () => {
+    playClick();
+    setError(null);
+    setSent(null);
+    if (player) {
+      if (storedReview && !stars && !body) {
+        setStars(storedReview.stars);
+        setBody(storedReview.body);
+      }
+      setView("write");
+    } else {
+      setView("choose");
+    }
+  };
 
-  const signOut = () =>
+  const handleSignOut = () =>
     run(async () => {
-      await siteApi("logout", {});
-      setPlayer(null);
+      await signOut();
       setStars(0);
       setBody("");
       setView("choose");
@@ -193,10 +195,12 @@ export function ReviewForm({
         setStars(0);
         setBody("");
         setView("closed");
+        if (player) void refresh();
       } catch (err) {
         if (err instanceof SiteApiError && err.code === "SESSION") {
-          setPlayer(null);
-          setView("login");
+          handleSessionExpired({
+            reason: "Phiên đăng nhập đã hết hạn, đăng nhập lại để gửi đánh giá.",
+          });
         }
         throw err;
       }
@@ -315,7 +319,14 @@ export function ReviewForm({
               <button
                 type="button"
                 onMouseEnter={playHover}
-                onClick={() => goTo("login")}
+                onClick={() => {
+                  playClick();
+                  openAuth("login", {
+                    reason:
+                      "Đăng nhập để đánh giá được hiển thị ngay kèm huy chương Rank.",
+                    onSuccess: (me) => enterFromMe(me),
+                  });
+                }}
                 className="group flex cursor-pointer flex-col items-start gap-2 rounded-2xl border border-cyan/35 bg-gradient-to-br from-cyan/12 via-bg/70 to-bg/80 p-4 text-left transition-all hover:-translate-y-0.5 hover:border-cyan hover:shadow-lg hover:shadow-cyan/15"
               >
                 <div className="flex w-full items-center justify-between gap-2">
@@ -363,16 +374,6 @@ export function ReviewForm({
           </m.div>
         )}
 
-        {view === "login" && (
-          <m.div key="login" {...motionProps}>
-            <GameLogin
-              onSignedIn={enter}
-              onBack={() => goTo("choose")}
-              onCancel={() => goTo("closed")}
-            />
-          </m.div>
-        )}
-
         {view === "write" && (
           <m.form
             key="write"
@@ -396,7 +397,7 @@ export function ReviewForm({
                     type="button"
                     className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-line bg-card px-2.5 py-1 text-xs font-bold text-slate-200 transition-colors hover:border-slate-500 hover:bg-card-hover disabled:opacity-60"
                     disabled={busy}
-                    onClick={() => void signOut()}
+                    onClick={() => void handleSignOut()}
                   >
                     <LogOut aria-hidden className="h-3.5 w-3.5" />
                     Đăng xuất
@@ -409,7 +410,16 @@ export function ReviewForm({
                     <button
                       type="button"
                       className="cursor-pointer font-bold text-cyan underline underline-offset-2 hover:text-sky-300"
-                      onClick={() => goTo("login")}
+                      onClick={() => {
+                        playClick();
+                        openAuth("login", {
+                          reason:
+                            "Đăng nhập để gắn huy chương Rank cho đánh giá này.",
+                          onSuccess: () => {
+                            setError(null);
+                          },
+                        });
+                      }}
                     >
                       Đăng nhập để hiện ngay
                     </button>

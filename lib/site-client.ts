@@ -32,27 +32,44 @@ export interface CheckinState {
   minLevel: number;
 }
 
+export interface RegisterCaptcha {
+  id: string;
+  png: string;
+  regcode: boolean;
+}
+
+export interface RegisterResult {
+  username: string;
+}
+
 /** `message` is ready to show; `code` is the server's (AUTH, SESSION, NO_CHARACTER, RATE_LIMIT, ...). */
 export class SiteApiError extends Error {
   readonly code: string;
   /** Set with code TURNSTILE: send the form again with a token for this key. */
   readonly siteKey?: string;
+  /** Set by /api/register when the captcha was consumed and must be reloaded. */
+  readonly renew?: boolean;
 
-  constructor(code: string, message: string, siteKey?: string) {
+  constructor(
+    code: string,
+    message: string,
+    siteKey?: string,
+    renew?: boolean
+  ) {
     super(message);
     this.code = code;
     this.siteKey = siteKey;
+    this.renew = renew;
   }
 }
 
 export const errorText = (err: unknown): string =>
   err instanceof SiteApiError ? err.message : "Có lỗi xảy ra, thử lại sau.";
 
-/** Browser only: straight to the game server with its bb_site cookie. A body makes it a POST; a Blob goes as it is. */
-export async function siteApi<T>(path: string, body?: unknown): Promise<T> {
+async function gameFetch<T>(url: string, body?: unknown): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(`${GAME_URL}/api/site/${path}`, {
+    res = await fetch(url, {
       credentials: "include",
       ...(body === undefined
         ? {}
@@ -76,8 +93,20 @@ export async function siteApi<T>(path: string, body?: unknown): Promise<T> {
     throw new SiteApiError(
       data?.code ?? "SERVER",
       data?.error ?? "Máy chủ đang bận, thử lại sau.",
-      data?.siteKey
+      data?.siteKey,
+      Boolean(data?.renew)
     );
   }
   return data as T;
+}
+
+/** Browser only: straight to the game server with its bb_site cookie. A body makes it a POST; a Blob goes as it is. */
+export function siteApi<T>(path: string, body?: unknown): Promise<T> {
+  return gameFetch<T>(`${GAME_URL}/api/site/${path}`, body);
+}
+
+/** Browser only: straight to /api/register on the game server so player IP stays intact. */
+export function registerApi<T>(path: string, body?: unknown): Promise<T> {
+  const suffix = path ? `/${path}` : "";
+  return gameFetch<T>(`${GAME_URL}/api/register${suffix}`, body);
 }
