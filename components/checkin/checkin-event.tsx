@@ -1,21 +1,26 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { CalendarCheck, Gift, LogOut } from "lucide-react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
+import { CalendarCheck, Gift, LogIn, LogOut } from "lucide-react";
 import { useReducedMotion } from "motion/react";
+import { useAuth } from "@/components/auth/auth-provider";
 import { Calendar } from "@/components/checkin/calendar";
 import { PrizeDialog } from "@/components/checkin/prize-dialog";
 import { SPIN_MS, Wheel, turnTo } from "@/components/checkin/wheel";
 import { PRIMARY } from "@/components/form-styles";
-import { GameLogin } from "@/components/game-login";
 import { useSound } from "@/components/sound-provider";
-import { PRIZES, STREAK_GOALS } from "@/data/checkin";
+import { CHECKIN_FROM, PRIZES, STREAK_GOALS } from "@/data/checkin";
 import {
   SiteApiError,
   errorText,
   siteApi,
   type CheckinState,
-  type Me,
 } from "@/lib/site-client";
 
 const PANEL =
@@ -23,15 +28,35 @@ const PANEL =
 
 const MESSAGE_MS = 10_000;
 
-/** The calendar with its sign-in, and the wheel. `children` is the table of odds, drawn on the server. */
+function todayVN(): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+}
+
+const emptySubscribe = () => () => {};
+let cachedClientToday: string | null = null;
+function getClientToday(): string {
+  cachedClientToday ??= todayVN();
+  return cachedClientToday;
+}
+
+/** The calendar and the wheel. `children` is the table of odds, drawn on the server. */
 export function CheckinEvent({ children }: { children: ReactNode }) {
   const { playClick, playSelect } = useSound();
   const still = useReducedMotion() ?? false;
-  const [ready, setReady] = useState(false);
-  const [player, setPlayer] = useState<Me["player"]>(null);
+  const { status, player, openAuth, signOut, handleSessionExpired } = useAuth();
   const [state, setState] = useState<CheckinState | null>(null);
-  /** The month on show, YYYY-MM. */
-  const [month, setMonth] = useState("");
+  /** The month on show, YYYY-MM; null uses the current month. */
+  const guestToday = useSyncExternalStore(
+    emptySubscribe,
+    getClientToday,
+    () => CHECKIN_FROM
+  );
+  const [month, setMonth] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -44,12 +69,7 @@ export function CheckinEvent({ children }: { children: ReactNode }) {
     setMonth(shown);
   };
 
-  const signedOut = () => {
-    setPlayer(null);
-    setState(null);
-  };
-
-  /** One request at a time; a session that ran out brings the sign-in back. */
+  /** One request at a time; a session that ran out clears auth and opens the modal. */
   const run = async (work: () => Promise<void>) => {
     setBusy(true);
     setNote(null);
@@ -57,28 +77,38 @@ export function CheckinEvent({ children }: { children: ReactNode }) {
     try {
       await work();
     } catch (err) {
-      if (err instanceof SiteApiError && err.code === "SESSION") signedOut();
+      if (err instanceof SiteApiError && err.code === "SESSION") {
+        setState(null);
+        handleSessionExpired({
+          reason: "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại để tiếp tục.",
+        });
+      }
       setError(errorText(err));
     } finally {
       setBusy(false);
     }
   };
 
-  const enter = async (me: Me) => {
-    if (me.player) {
-      const first = await siteApi<CheckinState>("checkin");
-      setState(first);
-      setMonth(first.today.slice(0, 7));
-    }
-    setPlayer(me.player);
-  };
-
   useEffect(() => {
-    siteApi<Me>("me")
-      .then(enter)
-      .catch((err) => setError(errorText(err)))
-      .finally(() => setReady(true));
-  }, []);
+    if (!player) return;
+    let active = true;
+    siteApi<CheckinState>("checkin")
+      .then((first) => {
+        if (!active) return;
+        setState(first);
+        setMonth(first.today.slice(0, 7));
+      })
+      .catch((err) => {
+        if (!active) return;
+        if (err instanceof SiteApiError && err.code === "SESSION") {
+          handleSessionExpired();
+        }
+        setError(errorText(err));
+      });
+    return () => {
+      active = false;
+    };
+  }, [player, handleSessionExpired]);
 
   useEffect(() => {
     if (!note && !error) return;
@@ -89,13 +119,24 @@ export function CheckinEvent({ children }: { children: ReactNode }) {
     return () => clearTimeout(timer);
   }, [note, error]);
 
-  const goTo = (to: string) =>
-    run(async () =>
+  const goTo = (to: string) => {
+    if (!player) {
+      setMonth(to);
+      return;
+    }
+    void run(async () =>
       show(await siteApi<CheckinState>(`checkin?month=${to}`), to)
     );
+  };
 
   const checkIn = () => {
     playClick();
+    if (!player) {
+      openAuth("login", {
+        reason: "Đăng nhập tài khoản game để điểm danh và tích lũy lượt quay thưởng.",
+      });
+      return;
+    }
     return run(async () => {
       const next = await siteApi<CheckinState & { gained: number }>(
         "checkin",
@@ -112,6 +153,12 @@ export function CheckinEvent({ children }: { children: ReactNode }) {
 
   const spin = () => {
     playClick();
+    if (!player) {
+      openAuth("login", {
+        reason: "Đăng nhập tài khoản game để quay vòng quay may mắn.",
+      });
+      return;
+    }
     return run(async () => {
       let prize: string;
       try {
@@ -139,17 +186,20 @@ export function CheckinEvent({ children }: { children: ReactNode }) {
     });
   };
 
-  const signOut = () =>
+  const handleSignOut = () =>
     run(async () => {
-      await siteApi("logout", {});
-      signedOut();
+      await signOut();
+      setState(null);
     });
 
-  const checkedToday = state?.days.includes(state.today) ?? false;
-  const lowLevel = !!player && !!state && player.level < state.minLevel;
+  const activeState = player ? state : null;
+  const shownToday = activeState?.today ?? guestToday;
+  const shownMonth = month ?? shownToday.slice(0, 7);
+  const checkedToday = activeState?.days.includes(activeState.today) ?? false;
+  const lowLevel = !!player && !!activeState && player.level < activeState.minLevel;
   const canCheckIn =
-    !!state && state.open && !lowLevel && !checkedToday && !busy;
-  const spins = state?.spins ?? 0;
+    !!activeState && activeState.open && !lowLevel && !checkedToday && !busy;
+  const spins = activeState?.spins ?? 0;
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-2">
@@ -158,91 +208,120 @@ export function CheckinEvent({ children }: { children: ReactNode }) {
           Lịch điểm danh
         </h2>
 
-        {!ready && (
-          <p className="m-0 text-sm text-muted">Đang kiểm tra đăng nhập...</p>
-        )}
-        {ready && !player && (
-          <GameLogin onSignedIn={(me) => void run(() => enter(me))} />
+        {status === "loading" && (
+          <p className="m-0 mb-4 text-sm text-muted">
+            Đang kiểm tra đăng nhập...
+          </p>
         )}
 
-        {player && state && (
-          <>
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-bg/60 px-3.5 py-2.5 text-xs text-slate-300">
-              <span>
-                Xin chào <strong className="text-white">{player.name}</strong>
-              </span>
+        {status === "unauthenticated" && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-cyan/30 bg-cyan/10 px-3.5 py-3 text-xs text-sky-100">
+            <span>
+              Đăng nhập tài khoản game để điểm danh nhận lượt quay thưởng.
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                playClick();
+                openAuth("login", {
+                  reason:
+                    "Đăng nhập tài khoản game để điểm danh và tích lũy lượt quay thưởng.",
+                });
+              }}
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-cyan/40 bg-cyan/20 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-cyan/30"
+            >
+              <LogIn aria-hidden className="h-3.5 w-3.5" />
+              Đăng nhập
+            </button>
+          </div>
+        )}
+
+        {player && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-bg/60 px-3.5 py-2.5 text-xs text-slate-300">
+            <span>
+              Xin chào <strong className="text-white">{player.name}</strong>
+            </span>
+            <button
+              type="button"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-line bg-card px-2.5 py-1 text-xs font-bold text-slate-200 transition-colors hover:border-slate-500 hover:bg-card-hover disabled:opacity-60"
+              disabled={busy}
+              onClick={() => void handleSignOut()}
+            >
+              <LogOut aria-hidden className="h-3.5 w-3.5" />
+              Đăng xuất
+            </button>
+          </div>
+        )}
+
+        {activeState && !activeState.open && (
+          <p className="mt-0 mb-4 rounded-xl border border-gold/40 bg-gold/10 px-3.5 py-2.5 text-sm text-gold">
+            Sự kiện đang tạm dừng, quay lại sau nhé. Lượt quay của bạn vẫn được
+            giữ.
+          </p>
+        )}
+
+        <Calendar
+          month={shownMonth}
+          today={shownToday}
+          checked={activeState?.days ?? []}
+          busy={busy}
+          onMonth={(to) => goTo(to)}
+          onCheckIn={
+            !player || canCheckIn ? () => void checkIn() : undefined
+          }
+        />
+
+        {shownMonth === shownToday.slice(0, 7) && (
+          <div className="mt-5">
+            {!player ? (
               <button
                 type="button"
-                className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-line bg-card px-2.5 py-1 text-xs font-bold text-slate-200 transition-colors hover:border-slate-500 hover:bg-card-hover disabled:opacity-60"
-                disabled={busy}
-                onClick={() => void signOut()}
+                className={`${PRIMARY} w-full`}
+                onClick={() => void checkIn()}
               >
-                <LogOut aria-hidden className="h-3.5 w-3.5" />
-                Đăng xuất
+                <LogIn aria-hidden className="h-4 w-4" />
+                Đăng nhập để điểm danh
               </button>
-            </div>
-
-            {!state.open && (
-              <p className="mt-0 mb-4 rounded-xl border border-gold/40 bg-gold/10 px-3.5 py-2.5 text-sm text-gold">
-                Sự kiện đang tạm dừng, quay lại sau nhé. Lượt quay của bạn vẫn
-                được giữ.
+            ) : lowLevel ? (
+              <p className="m-0 text-sm text-gold">
+                Nhân vật cần đạt cấp {activeState?.minLevel} để điểm danh.
               </p>
+            ) : (
+              <button
+                type="button"
+                className={`${PRIMARY} w-full`}
+                disabled={!canCheckIn}
+                onClick={() => void checkIn()}
+              >
+                <CalendarCheck aria-hidden className="h-4 w-4" />
+                {checkedToday ? "Đã điểm danh hôm nay" : "Điểm danh hôm nay"}
+              </button>
             )}
-
-            <Calendar
-              month={month}
-              today={state.today}
-              checked={state.days}
-              busy={busy}
-              onMonth={(to) => void goTo(to)}
-              onCheckIn={canCheckIn ? () => void checkIn() : undefined}
-            />
-
-            {month === state.today.slice(0, 7) && (
-              <div className="mt-5">
-                {lowLevel ? (
-                  <p className="m-0 text-sm text-gold">
-                    Nhân vật cần đạt cấp {state.minLevel} để điểm danh.
-                  </p>
-                ) : (
-                  <button
-                    type="button"
-                    className={`${PRIMARY} w-full`}
-                    disabled={!canCheckIn}
-                    onClick={() => void checkIn()}
-                  >
-                    <CalendarCheck aria-hidden className="h-4 w-4" />
-                    {checkedToday
-                      ? "Đã điểm danh hôm nay"
-                      : "Điểm danh hôm nay"}
-                  </button>
-                )}
-              </div>
-            )}
-
-            <h3 className="mt-6 mb-2 text-sm font-bold text-white">
-              Chuỗi {state.streak} ngày liên tiếp
-            </h3>
-            <ul className="m-0 grid list-none grid-cols-3 gap-2 p-0 text-center text-xs">
-              {STREAK_GOALS.map((goal) => (
-                <li
-                  key={goal.days}
-                  className={`rounded-xl border px-2 py-2.5 ${
-                    state.streak >= goal.days
-                      ? "border-emerald-400/50 bg-emerald-500/15 text-emerald-200"
-                      : "border-line bg-bg/60 text-slate-300"
-                  }`}
-                >
-                  <strong className="block text-sm">{goal.days} ngày</strong>+
-                  {goal.spins} lượt quay
-                  {state.streak >= goal.days && (
-                    <span className="sr-only">, đã đạt</span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </>
+          </div>
         )}
+
+        <h3 className="mt-6 mb-2 text-sm font-bold text-white">
+          Chuỗi {activeState?.streak ?? 0} ngày liên tiếp
+        </h3>
+        <ul className="m-0 grid list-none grid-cols-3 gap-2 p-0 text-center text-xs">
+          {STREAK_GOALS.map((goal) => {
+            const reached = (activeState?.streak ?? 0) >= goal.days;
+            return (
+              <li
+                key={goal.days}
+                className={`rounded-xl border px-2 py-2.5 ${
+                  reached
+                    ? "border-emerald-400/50 bg-emerald-500/15 text-emerald-200"
+                    : "border-line bg-bg/60 text-slate-300"
+                }`}
+              >
+                <strong className="block text-sm">{goal.days} ngày</strong>+
+                {goal.spins} lượt quay
+                {reached && <span className="sr-only">, đã đạt</span>}
+              </li>
+            );
+          })}
+        </ul>
       </section>
 
       <section aria-labelledby="vong-quay" className={PANEL}>
@@ -257,7 +336,9 @@ export function CheckinEvent({ children }: { children: ReactNode }) {
           ref={spinButton}
           type="button"
           className={`${PRIMARY} mt-5 w-full`}
-          disabled={busy || !state?.open || spins === 0}
+          disabled={
+            player ? busy || !activeState?.open || spins === 0 : false
+          }
           onClick={() => void spin()}
         >
           <Gift aria-hidden className="h-4 w-4" />
