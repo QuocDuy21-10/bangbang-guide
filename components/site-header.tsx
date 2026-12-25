@@ -12,9 +12,9 @@ const NAV_LINKS = [
   { href: "/", label: "Trang chủ" },
   { href: "/huong-dan-choi", label: "Hướng dẫn chơi" },
   { href: "/bang-xep-hang", label: "Xếp hạng" },
+  { href: "/diem-danh", label: "Điểm danh" },
   { href: "/bao-loi", label: "Báo lỗi" },
   { href: "/cai-dat-pwa", label: "Cài trên điện thoại" },
-  { href: "/phap-ly", label: "Pháp lý" },
 ];
 
 export function SiteHeader() {
@@ -54,7 +54,7 @@ export function SiteHeader() {
 
         <nav
           aria-label="Điều hướng chính"
-          className="hidden items-center gap-1 lg:flex"
+          className="hidden items-center lg:flex xl:gap-1"
         >
           {NAV_LINKS.map((link) => {
             const active = pathname === link.href;
@@ -65,7 +65,7 @@ export function SiteHeader() {
                 aria-current={active ? "page" : undefined}
                 onClick={playClick}
                 onMouseEnter={playHover}
-                className={`rounded-lg px-2 py-2 text-sm whitespace-nowrap xl:px-3.5 font-semibold no-underline transition-colors ${
+                className={`rounded-lg px-1.5 py-2 text-sm whitespace-nowrap xl:px-3.5 font-semibold no-underline transition-colors ${
                   active
                     ? "bg-cyan/15 text-cyan"
                     : "text-muted hover:bg-white/5 hover:text-white"

@@ -21,6 +21,17 @@ export interface OwnBug {
   images: number;
 }
 
+/** The daily check-in as the game server sees it; every day is a YYYY-MM-DD of UTC+7. */
+export interface CheckinState {
+  open: boolean;
+  today: string;
+  /** The days checked in, of the month asked for. */
+  days: string[];
+  streak: number;
+  spins: number;
+  minLevel: number;
+}
+
 /** `message` is ready to show; `code` is the server's (AUTH, SESSION, NO_CHARACTER, RATE_LIMIT, ...). */
 export class SiteApiError extends Error {
   readonly code: string;

@@ -46,6 +46,12 @@ export interface BugHunter {
   fixed: number;
 }
 
+export interface PrizeOdds {
+  key: string;
+  name: string;
+  percent: number;
+}
+
 /** Null, never an error: a build or a page must not fail because the game server is down. */
 async function read<T>(path: string): Promise<T | null> {
   try {
@@ -76,4 +82,10 @@ export async function getBugHunters(): Promise<{ rows: BugHunter[] } | null> {
   "use cache";
   cacheLife("minutes");
   return read<{ rows: BugHunter[] }>("bug-hunters");
+}
+
+export async function getWheelOdds(): Promise<{ rows: PrizeOdds[] } | null> {
+  "use cache";
+  cacheLife("minutes");
+  return read<{ rows: PrizeOdds[] }>("wheel");
 }
