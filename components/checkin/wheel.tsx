@@ -1,15 +1,29 @@
-import type { CSSProperties } from "react";
+"use client";
+
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  type CSSProperties,
+} from "react";
+import { useSound } from "@/components/sound-provider";
 import { JACKPOT, PRIZES, prizePicture } from "@/data/checkin";
+import type { FileSound } from "@/lib/sound";
 
 const SLICE = 360 / PRIZES.length;
 const COLORS = ["#1d4ed8", "#0e7490"];
 /** How far from the centre the prizes stand. */
 const REACH = 131;
-export const SPIN_MS = 5000;
+/** As long as wheel-music.mp3, so the whole tune is heard. */
+export const SPIN_MS = 19_200;
+/** Enough that the wheel is still going round late in the tune. */
+const TURNS = 18;
+/** At full speed a slice passes every frame: ticks closer than this only blur together. */
+const TICK_GAP_MS = 60;
 
-/** The next angle that brings slice `index` under the pointer, five full turns later. */
+/** The next angle that brings slice `index` under the pointer, TURNS full turns later. */
 export const turnTo = (angle: number, index: number): number =>
-  angle + 5 * 360 + ((((-index * SLICE - angle) % 360) + 360) % 360);
+  angle + TURNS * 360 + ((((-index * SLICE - angle) % 360) + 360) % 360);
 
 /** A slice from the centre, its middle pointing up. */
 const half = ((SLICE / 2) * Math.PI) / 180;
@@ -25,7 +39,7 @@ const place = (index: number): string => {
 
 /** A class, not a style: the page is drawn on the server, which cannot know who asked for less motion. */
 const TURNING =
-  "transition-transform ease-[cubic-bezier(0.12,0.7,0.1,1)] motion-reduce:transition-none";
+  "transition-transform ease-[cubic-bezier(0.25,0.4,0.25,1)] motion-reduce:transition-none";
 const turned = (by: number): CSSProperties => ({
   transform: `rotate(${by}deg)`,
   transitionDuration: `${SPIN_MS}ms`,
@@ -33,6 +47,50 @@ const turned = (by: number): CSSProperties => ({
 
 /** Drawn for the eye only: the table of odds lists the prizes as text. */
 export function Wheel({ angle }: { angle: number }) {
+  const { playFile } = useSound();
+  // An effect event, so muting in the middle of a spin is obeyed.
+  const play = useEffectEvent((name: FileSound) => playFile(name));
+  const wheel = useRef<SVGGElement>(null);
+  /** A page brought back from the router cache runs its effects again: not a new spin. */
+  const heard = useRef(0);
+
+  useEffect(() => {
+    if (angle === heard.current) return;
+    heard.current = angle;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      play("result");
+      return;
+    }
+    const stopMusic = play("music");
+    let slice: number | null = null;
+    let ticked = 0;
+    let frame = requestAnimationFrame(function watch(time) {
+      if (!wheel.current) return;
+      const { a, b } = new DOMMatrix(getComputedStyle(wheel.current).transform);
+      const turn = (Math.atan2(b, a) * 180) / Math.PI;
+      const under =
+        (Math.round(-turn / SLICE) + PRIZES.length) % PRIZES.length;
+      if (slice !== null && under !== slice && time - ticked >= TICK_GAP_MS) {
+        play("tick");
+        ticked = time;
+      }
+      slice = under;
+      frame = requestAnimationFrame(watch);
+    });
+    const end = () => {
+      cancelAnimationFrame(frame);
+      stopMusic();
+    };
+    const timer = setTimeout(() => {
+      end();
+      play("result");
+    }, SPIN_MS);
+    return () => {
+      clearTimeout(timer);
+      end();
+    };
+  }, [angle]);
+
   return (
     <svg
       aria-hidden
@@ -40,7 +98,7 @@ export function Wheel({ angle }: { angle: number }) {
       className="mx-auto block w-full max-w-md"
     >
       <circle r="198" fill="#fbbf24" />
-      <g className={TURNING} style={turned(angle)}>
+      <g ref={wheel} className={TURNING} style={turned(angle)}>
         {PRIZES.map((prize, i) => (
           <path
             key={prize.key}
