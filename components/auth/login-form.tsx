@@ -88,7 +88,7 @@ export function LoginForm({
   };
 
   return (
-    <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4" noValidate>
+    <form onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-4" noValidate>
       <div className="space-y-3.5">
         <label className="block text-xs font-bold text-slate-200">
           Tài khoản game

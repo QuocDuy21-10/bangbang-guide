@@ -271,7 +271,7 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
   }
 
   return (
-    <form onSubmit={(e) => void handleSubmit(e)} className="space-y-3.5" noValidate>
+    <form onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-3.5" noValidate>
       <label className="block text-xs font-bold text-slate-200">
         Tên tài khoản
         <div className="relative mt-1.5">
