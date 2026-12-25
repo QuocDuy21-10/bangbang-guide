@@ -53,8 +53,8 @@ export default function BugReportPage() {
           Báo Lỗi Game Bang Bang
         </h1>
         <p className="m-0 text-base text-slate-300">
-          Gửi ảnh và mô tả lỗi bạn gặp. Lỗi được duyệt nhận một giftcode riêng
-          qua hòm thư trong game.
+          Gửi ảnh và mô tả lỗi bạn gặp. Lỗi được duyệt nhận quà ngay trong hòm
+          thư game.
         </p>
       </div>
 
