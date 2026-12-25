@@ -5,7 +5,7 @@ export const SITE_URL = getSiteUrl();
 // Spelled with a space: that is what players type into Google.
 export const SITE_NAME = "Bang Bang Flash";
 export const SITE_LOCALE = "vi_VN";
-export const SITE_LAST_MODIFIED = "2026-12-24";
+export const SITE_LAST_MODIFIED = "2026-12-26";
 
 export const DEFAULT_TITLE =
   "Bang Bang Flash – Game Bắn Tank Bang Bang Online Miễn Phí";
@@ -87,6 +87,12 @@ export const PAGE_METADATA = {
     title: "Báo lỗi game Bang Bang, nhận giftcode",
     description:
       "Gặp lỗi khi chơi Bang Bang Flash? Gửi ảnh và mô tả lỗi bằng tài khoản game, lỗi được duyệt nhận giftcode qua hòm thư và lên bảng vinh danh.",
+  },
+  checkin: {
+    path: "/diem-danh",
+    title: "Điểm danh nhận lượt Vòng quay may mắn Bang Bang",
+    description:
+      "Điểm danh mỗi ngày bằng tài khoản game Bang Bang Flash, nhận lượt quay Vòng quay may mắn: Xu, Bạc, Trứng Lăng Kính, Golden Dog gửi về hòm thư.",
   },
   installPwa: {
     path: "/cai-dat-pwa",

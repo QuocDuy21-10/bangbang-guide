@@ -34,6 +34,12 @@ export function SiteFooter() {
               Bảng xếp hạng
             </Link>
             <Link
+              href="/diem-danh"
+              className="text-slate-300 no-underline hover:text-cyan"
+            >
+              Điểm danh
+            </Link>
+            <Link
               href="/bao-loi"
               className="text-slate-300 no-underline hover:text-cyan"
             >
