@@ -106,4 +106,16 @@ export const PAGE_METADATA = {
     description:
       "Tuyên bố pháp lý của dự án Bang Bang Flash: dự án học tập phi thương mại, hoàn toàn miễn phí, không thu phí hay nạp tiền.",
   },
+  login: {
+    path: "/dang-nhap",
+    title: "Đăng nhập tài khoản Bang Bang Flash",
+    description:
+      "Đăng nhập bằng tài khoản game Bang Bang Flash để điểm danh nhận lượt quay thưởng, báo lỗi nhận quà và đánh giá có huy chương Rank.",
+  },
+  register: {
+    path: "/dang-ky",
+    title: "Đăng ký tài khoản Bang Bang Flash",
+    description:
+      "Tạo tài khoản game Bang Bang Flash miễn phí ngay trên web, sau đó vào game tạo nhân vật để chiến đấu và nhận quà điểm danh.",
+  },
 } as const;
