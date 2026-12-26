@@ -13,7 +13,7 @@ import type { FileSound } from "@/lib/sound";
 const SLICE = 360 / PRIZES.length;
 const COLORS = ["#1d4ed8", "#0e7490"];
 /** How far from the centre the prizes stand. */
-const REACH = 131;
+const REACH = 142;
 /** As long as wheel-music.mp3, so the whole tune is heard. */
 export const SPIN_MS = 19_200;
 /** Enough that the wheel is still going round late in the tune. */
@@ -123,17 +123,17 @@ export function Wheel({ angle }: { angle: number }) {
               strokeLinejoin="round"
               paintOrder="stroke"
             >
-              <text y="-27" fontSize="14.5">
+              <text y="-23" fontSize="13">
                 {prize.count}
               </text>
               <image
                 href={prizePicture(prize.key)}
-                x="-23"
-                y="-23"
-                width="46"
-                height="46"
+                x="-20"
+                y="-20"
+                width="40"
+                height="40"
               />
-              <text y="34" fontSize="11">
+              <text y="31" fontSize="10">
                 {prize.short}
               </text>
             </g>
