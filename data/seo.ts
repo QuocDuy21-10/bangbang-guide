@@ -100,6 +100,12 @@ export const PAGE_METADATA = {
     description:
       "Hướng dẫn từng bước cài game Bang Bang Flash lên màn hình chính iPhone và Android bằng Chrome để chơi toàn màn hình mượt mà.",
   },
+  android: {
+    path: "/choi-tren-android",
+    title: "Chơi Bang Bang trên Android",
+    description:
+      "Cách chơi Bang Bang Flash trên điện thoại Android: nhắn admin qua Facebook để nhận link tải game, cài đặt và đăng nhập bằng tài khoản game.",
+  },
   legal: {
     path: "/phap-ly",
     title: "Thông tin pháp lý & Mục đích học tập",

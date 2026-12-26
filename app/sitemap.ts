@@ -57,6 +57,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       ],
     },
     {
+      url: absoluteUrl(PAGE_METADATA.android.path),
+      lastModified: SITE_LAST_MODIFIED,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
       url: absoluteUrl(PAGE_METADATA.legal.path),
       lastModified: SITE_LAST_MODIFIED,
       changeFrequency: "yearly",

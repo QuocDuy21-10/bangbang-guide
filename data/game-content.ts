@@ -2,6 +2,8 @@ import { getGameDisplayHost, getGameUrl } from "@/lib/env";
 
 export const GAME_URL = getGameUrl();
 export const GAME_DISPLAY_HOST = getGameDisplayHost();
+// Để trống thì trang /choi-tren-android hiện "đang cập nhật" thay cho nút.
+export const ADMIN_FACEBOOK_URL: string = "";
 
 export interface TankSkill {
   key: string;
