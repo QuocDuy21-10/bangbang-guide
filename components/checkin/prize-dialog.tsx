@@ -10,10 +10,13 @@ import { GAME_URL } from "@/data/game-content";
 /** Opens as soon as it is rendered; Esc and both buttons close it. */
 export function PrizeDialog({
   prizeKey,
+  owned,
   still,
   onClose,
 }: {
   prizeKey: string;
+  /** A skin the character already has: the server mailed coins instead. */
+  owned?: boolean;
   still: boolean;
   onClose: () => void;
 }) {
@@ -50,6 +53,11 @@ export function PrizeDialog({
       <h2 id="qua-trung" className="m-0 text-2xl font-extrabold text-white">
         {prize ? `${prize.count} ${prize.name}` : "Bạn đã trúng quà"}
       </h2>
+      {owned && (
+        <p className="mt-3 mb-0 text-sm font-bold text-gold">
+          Bạn đã có skin này nên được đổi thành 1.000.000 Bạc.
+        </p>
+      )}
       <p className="mt-3 mb-5 text-sm text-slate-300">
         Quà đã được gửi về <strong className="text-white">Hòm thư</strong> trong
         game. Vào game nhận trong 30 ngày, quá hạn thư sẽ mất.

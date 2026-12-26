@@ -14,6 +14,7 @@ export const JACKPOT = "xu";
 export const PRIZES = [
   { key: "xu", count: "999.999", name: "Xu", short: "Xu" },
   { key: "thep", count: "200", name: "Mảnh Thép", short: "Mảnh Thép" },
+  { key: "huyen-vu", count: "Skin", name: "Huyền Vũ Tứ Linh", short: "Huyền Vũ" },
   {
     key: "golden-dog",
     count: "20",
@@ -28,6 +29,7 @@ export const PRIZES = [
     short: "Lăng Kính",
   },
   { key: "hong-bao", count: "200", name: "Hồng Bảo", short: "Hồng Bảo" },
+  { key: "hac-bach", count: "Skin", name: "Song Kiếm Hắc Bạch", short: "Hắc Bạch" },
   {
     key: "phuc-sinh",
     count: "1",

@@ -62,7 +62,9 @@ export function CheckinEvent({ children }: { children: ReactNode }) {
   const [note, setNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [angle, setAngle] = useState(0);
-  const [won, setWon] = useState<string | null>(null);
+  const [won, setWon] = useState<{ prize: string; owned?: boolean } | null>(
+    null
+  );
   const spinButton = useRef<HTMLButtonElement>(null);
 
   const show = (next: CheckinState, shown = next.today.slice(0, 7)) => {
@@ -162,14 +164,11 @@ export function CheckinEvent({ children }: { children: ReactNode }) {
     }
     loadFileSounds();
     return run(async () => {
-      let prize: string;
+      let answer: { prize: string; spins: number; owned?: boolean };
       try {
-        const answer = await siteApi<{ prize: string; spins: number }>(
-          "spin",
-          {}
-        );
-        prize = answer.prize;
-        setState((now) => now && { ...now, spins: answer.spins });
+        answer = await siteApi<typeof answer>("spin", {});
+        const { spins } = answer;
+        setState((now) => now && { ...now, spins });
       } catch (err) {
         if (!(err instanceof SiteApiError) || err.code !== "NETWORK") throw err;
         // The spin may have gone through without its answer: show what is left of the spins.
@@ -179,11 +178,11 @@ export function CheckinEvent({ children }: { children: ReactNode }) {
           "Không nhận được kết quả. Nếu lượt quay đã bị trừ, quà nằm trong Hòm thư trong game."
         );
       }
-      const index = PRIZES.findIndex((p) => p.key === prize);
+      const index = PRIZES.findIndex((p) => p.key === answer.prize);
       if (index >= 0) setAngle((now) => turnTo(now, index));
       if (index >= 0 && !still)
         await new Promise((done) => setTimeout(done, SPIN_MS));
-      setWon(prize);
+      setWon(answer);
     });
   };
 
@@ -366,7 +365,8 @@ export function CheckinEvent({ children }: { children: ReactNode }) {
 
       {won && (
         <PrizeDialog
-          prizeKey={won}
+          prizeKey={won.prize}
+          owned={won.owned}
           still={still}
           onClose={() => {
             setWon(null);
