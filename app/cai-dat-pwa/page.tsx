@@ -312,6 +312,13 @@ export default function InstallPwaPage() {
             không vướng thanh địa chỉ.
           </li>
         </ol>
+        <p className="mt-4 mb-0 text-sm text-slate-300">
+          Muốn cài bản game cho Android?{" "}
+          <Link href="/choi-tren-android" className="text-cyan underline">
+            Nhắn admin để nhận link
+          </Link>
+          .
+        </p>
       </section>
 
       {/* FAQ */}

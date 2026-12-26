@@ -52,6 +52,12 @@ export function SiteFooter() {
               Cài trên điện thoại (PWA)
             </Link>
             <Link
+              href="/choi-tren-android"
+              className="text-slate-300 no-underline hover:text-cyan"
+            >
+              Chơi trên Android
+            </Link>
+            <Link
               href="/phap-ly"
               className="text-slate-300 no-underline hover:text-cyan"
             >
