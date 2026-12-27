@@ -53,7 +53,7 @@ export function TankRosterGrid() {
         </div>
       </div>
 
-      <div className="defer-roster-grid mt-5 grid grid-cols-3 gap-2.5 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8">
+      <div className="mt-5 grid grid-cols-3 gap-2.5 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8">
         {filteredRoster.map((tank) => (
           <div
             key={tank.id}

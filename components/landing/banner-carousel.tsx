@@ -42,7 +42,7 @@ export function BannerCarousel() {
   };
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+    <section id="kham-pha" className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="m-0 text-xs font-bold tracking-widest text-cyan uppercase">
