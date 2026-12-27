@@ -22,7 +22,7 @@ export function ActivitiesFeatures() {
   const { playHover } = useSound();
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+    <section id="hoat-dong" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
       <m.div
         initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
         whileInView={{ opacity: 1, y: 0 }}

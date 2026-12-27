@@ -25,6 +25,7 @@ const NAV_LINKS = [
   { href: "/", label: "Trang chủ" },
   { href: "/huong-dan-choi", label: "Hướng dẫn" },
   { href: "/bang-xep-hang", label: "Xếp hạng" },
+  { href: "/#danh-gia", label: "Đánh giá" },
   { href: "/diem-danh", label: "Điểm danh" },
   { href: "/bao-loi", label: "Báo lỗi" },
   { href: "/cai-dat-pwa", label: "Cài app" },
@@ -112,7 +113,7 @@ export function SiteHeader() {
                 aria-current={active ? "page" : undefined}
                 onClick={playClick}
                 onMouseEnter={playHover}
-                className={`rounded-lg px-2.5 py-2 text-sm whitespace-nowrap font-semibold no-underline transition-colors ${
+                className={`rounded-lg px-2 py-2 text-sm whitespace-nowrap font-semibold no-underline transition-colors ${
                   active
                     ? "bg-cyan/15 text-cyan"
                     : "text-muted hover:bg-white/5 hover:text-white"

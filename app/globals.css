@@ -34,6 +34,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 4rem; /* sticky header */
   color-scheme: dark;
 }
 
@@ -91,11 +92,6 @@ body {
 
 .animate-hero-float {
   animation: hero-float 5s ease-in-out infinite;
-}
-
-.defer-roster-grid {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 960px;
 }
 
 .section-divider {
