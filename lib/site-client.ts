@@ -10,6 +10,8 @@ export interface OwnReview {
 export interface Me {
   player: { name: string; level: number; section: number } | null;
   review: OwnReview | null;
+  /** Set while the account's review still has its spins to take; a game server without the gift leaves it out. */
+  reviewGift?: { spins: number; minLevel: number } | null;
 }
 
 export interface OwnBug {

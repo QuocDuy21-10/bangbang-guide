@@ -18,6 +18,7 @@ import { useAuth } from "@/components/auth/auth-provider";
 import { FIELD, PRIMARY, SECONDARY } from "@/components/form-styles";
 import { Stars } from "@/components/landing/stars";
 import { useSound } from "@/components/sound-provider";
+import { REVIEW_SPINS } from "@/data/checkin";
 import {
   SiteApiError,
   errorText,
@@ -266,6 +267,11 @@ export function ReviewForm({
                     ? "Góp ý của bạn giúp game cân bằng hơn và truyền lửa cho anh em mới vào chiến trường."
                     : "Đánh giá bằng tài khoản game để hiện huy chương Rank ngay, hoặc gửi ẩn danh chỉ mất 10 giây."}
                 </p>
+                {!storedReview && (
+                  <p className="mt-2 mb-0 text-xs font-bold text-gold sm:text-sm">
+                    Đánh giá bằng tài khoản game nhận {REVIEW_SPINS} lượt quay may mắn.
+                  </p>
+                )}
               </div>
             </div>
 
