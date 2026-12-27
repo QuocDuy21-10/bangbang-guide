@@ -8,6 +8,9 @@ export const STREAK_GOALS = [
   { days: 30, spins: 15 },
 ];
 
+/** Spins for a review written under a game account, once; the game server pays them (checkin-rules.ts there). */
+export const REVIEW_SPINS = 50;
+
 export const JACKPOT = "xu";
 
 /** The slices of the wheel, clockwise from the top. `key` is what the game server answers a spin with; `short` fits a slice. */

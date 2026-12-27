@@ -3,6 +3,7 @@ import { Be_Vietnam_Pro } from "next/font/google";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { MotionProvider } from "@/components/motion-provider";
+import { ReviewGiftDialog } from "@/components/review-gift-dialog";
 import { SoundProvider } from "@/components/sound-provider";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
@@ -88,6 +89,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <SiteHeader />
               <div className="flex-1">{children}</div>
               <SiteFooter />
+              <ReviewGiftDialog />
             </AuthProvider>
           </SoundProvider>
         </MotionProvider>
