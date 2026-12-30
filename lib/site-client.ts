@@ -34,6 +34,12 @@ export interface CheckinState {
   minLevel: number;
 }
 
+/** One prize of a spin; `owned` is a skin the character already has, for which coins were mailed. */
+export interface SpinPrize {
+  prize: string;
+  owned?: boolean;
+}
+
 export interface RegisterCaptcha {
   id: string;
   png: string;
