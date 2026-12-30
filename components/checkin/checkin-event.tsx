@@ -12,8 +12,14 @@ import { useReducedMotion } from "motion/react";
 import { useAuth } from "@/components/auth/auth-provider";
 import { Calendar } from "@/components/checkin/calendar";
 import { PrizeDialog } from "@/components/checkin/prize-dialog";
-import { SPIN_MS, Wheel, turnTo } from "@/components/checkin/wheel";
-import { PRIMARY } from "@/components/form-styles";
+import {
+  FAST_MS,
+  FAST_TURNS,
+  SPIN_MS,
+  Wheel,
+  turnTo,
+} from "@/components/checkin/wheel";
+import { PRIMARY, SECONDARY } from "@/components/form-styles";
 import { useSound } from "@/components/sound-provider";
 import { CHECKIN_FROM, PRIZES, STREAK_GOALS } from "@/data/checkin";
 import {
@@ -21,6 +27,7 @@ import {
   errorText,
   siteApi,
   type CheckinState,
+  type SpinPrize,
 } from "@/lib/site-client";
 import { loadFileSounds } from "@/lib/sound";
 
@@ -61,11 +68,10 @@ export function CheckinEvent({ children }: { children: ReactNode }) {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [angle, setAngle] = useState(0);
-  const [won, setWon] = useState<{ prize: string; owned?: boolean } | null>(
-    null
-  );
-  const spinButton = useRef<HTMLButtonElement>(null);
+  const [turn, setTurn] = useState({ angle: 0, ms: SPIN_MS });
+  const [won, setWon] = useState<SpinPrize[] | null>(null);
+  /** The spin button last pressed. */
+  const pressed = useRef<HTMLButtonElement>(null);
 
   const show = (next: CheckinState, shown = next.today.slice(0, 7)) => {
     setState(next);
@@ -154,8 +160,9 @@ export function CheckinEvent({ children }: { children: ReactNode }) {
     });
   };
 
-  const spin = () => {
+  const spin = (button: HTMLButtonElement, ten = false) => {
     playClick();
+    pressed.current = button;
     if (!player) {
       openAuth("login", {
         reason: "Đăng nhập tài khoản game để quay vòng quay may mắn.",
@@ -164,11 +171,13 @@ export function CheckinEvent({ children }: { children: ReactNode }) {
     }
     loadFileSounds();
     return run(async () => {
-      let answer: { prize: string; spins: number; owned?: boolean };
+      let prizes: SpinPrize[];
       try {
-        answer = await siteApi<typeof answer>("spin", {});
-        const { spins } = answer;
-        setState((now) => now && { ...now, spins });
+        const answer = ten
+          ? await siteApi<{ prizes: SpinPrize[]; spins: number }>("spin10", {})
+          : await siteApi<SpinPrize & { spins: number }>("spin", {});
+        prizes = "prizes" in answer ? answer.prizes : [answer];
+        setState((now) => now && { ...now, spins: answer.spins });
       } catch (err) {
         if (!(err instanceof SiteApiError) || err.code !== "NETWORK") throw err;
         // The spin may have gone through without its answer: show what is left of the spins.
@@ -178,11 +187,16 @@ export function CheckinEvent({ children }: { children: ReactNode }) {
           "Không nhận được kết quả. Nếu lượt quay đã bị trừ, quà nằm trong Hòm thư trong game."
         );
       }
-      const index = PRIZES.findIndex((p) => p.key === answer.prize);
-      if (index >= 0) setAngle((now) => turnTo(now, index));
+      const index = PRIZES.findIndex((p) => p.key === prizes[0].prize);
+      const ms = ten ? FAST_MS : SPIN_MS;
+      if (index >= 0)
+        setTurn(({ angle }) => ({
+          angle: turnTo(angle, index, ten ? FAST_TURNS : undefined),
+          ms,
+        }));
       if (index >= 0 && !still)
-        await new Promise((done) => setTimeout(done, SPIN_MS));
-      setWon(answer);
+        await new Promise((done) => setTimeout(done, ms));
+      setWon(prizes);
     });
   };
 
@@ -331,19 +345,31 @@ export function CheckinEvent({ children }: { children: ReactNode }) {
         >
           Vòng quay may mắn
         </h2>
-        <Wheel angle={angle} />
-        <button
-          ref={spinButton}
-          type="button"
-          className={`${PRIMARY} mt-5 w-full`}
-          disabled={
-            player ? busy || !activeState?.open || spins === 0 : false
-          }
-          onClick={() => void spin()}
-        >
-          <Gift aria-hidden className="h-4 w-4" />
-          {player ? `Quay (còn ${spins} lượt)` : "Đăng nhập để quay"}
-        </button>
+        <Wheel {...turn} />
+        <div className="mt-5 flex flex-wrap gap-2.5">
+          <button
+            type="button"
+            className={`${PRIMARY} flex-auto whitespace-nowrap`}
+            disabled={
+              player ? busy || !activeState?.open || spins === 0 : false
+            }
+            onClick={(e) => void spin(e.currentTarget)}
+          >
+            <Gift aria-hidden className="h-4 w-4" />
+            {player ? `Quay (còn ${spins} lượt)` : "Đăng nhập để quay"}
+          </button>
+          {player && (
+            <button
+              type="button"
+              className={`${SECONDARY} flex-auto whitespace-nowrap`}
+              disabled={busy || !activeState?.open || spins < 10}
+              onClick={(e) => void spin(e.currentTarget, true)}
+            >
+              <Gift aria-hidden className="h-4 w-4" />
+              Quay 10 lượt
+            </button>
+          )}
+        </div>
         {children}
       </section>
 
@@ -365,13 +391,17 @@ export function CheckinEvent({ children }: { children: ReactNode }) {
 
       {won && (
         <PrizeDialog
-          prizeKey={won.prize}
-          owned={won.owned}
+          prizes={won}
           still={still}
           onClose={() => {
             setWon(null);
             // The button was off during the spin, so the browser has nothing to give the focus back to.
-            spinButton.current?.focus();
+            const button = pressed.current;
+            // With fewer than ten spins left that button stays off: the one before it, for a single spin, is next best.
+            const next = button?.disabled
+              ? button.previousElementSibling
+              : button;
+            if (next instanceof HTMLElement) next.focus();
           }}
         />
       )}

@@ -18,12 +18,15 @@ const REACH = 142;
 export const SPIN_MS = 19_200;
 /** Enough that the wheel is still going round late in the tune. */
 const TURNS = 18;
+/** Ten spins at once: too short for the tune, so only the ticks are heard. */
+export const FAST_MS = 4_000;
+export const FAST_TURNS = 5;
 /** At full speed a slice passes every frame: ticks closer than this only blur together. */
 const TICK_GAP_MS = 60;
 
-/** The next angle that brings slice `index` under the pointer, TURNS full turns later. */
-export const turnTo = (angle: number, index: number): number =>
-  angle + TURNS * 360 + ((((-index * SLICE - angle) % 360) + 360) % 360);
+/** The next angle that brings slice `index` under the pointer, `turns` full turns later. */
+export const turnTo = (angle: number, index: number, turns = TURNS): number =>
+  angle + turns * 360 + ((((-index * SLICE - angle) % 360) + 360) % 360);
 
 /** A slice from the centre, its middle pointing up. */
 const half = ((SLICE / 2) * Math.PI) / 180;
@@ -40,13 +43,13 @@ const place = (index: number): string => {
 /** A class, not a style: the page is drawn on the server, which cannot know who asked for less motion. */
 const TURNING =
   "transition-transform ease-[cubic-bezier(0.25,0.4,0.25,1)] motion-reduce:transition-none";
-const turned = (by: number): CSSProperties => ({
+const turned = (by: number, ms: number): CSSProperties => ({
   transform: `rotate(${by}deg)`,
-  transitionDuration: `${SPIN_MS}ms`,
+  transitionDuration: `${ms}ms`,
 });
 
 /** Drawn for the eye only: the table of odds lists the prizes as text. */
-export function Wheel({ angle }: { angle: number }) {
+export function Wheel({ angle, ms }: { angle: number; ms: number }) {
   const { playFile } = useSound();
   // An effect event, so muting in the middle of a spin is obeyed.
   const play = useEffectEvent((name: FileSound) => playFile(name));
@@ -61,7 +64,7 @@ export function Wheel({ angle }: { angle: number }) {
       play("result");
       return;
     }
-    const stopMusic = play("music");
+    const stopMusic = ms === SPIN_MS ? play("music") : null;
     let slice: number | null = null;
     let ticked = 0;
     let frame = requestAnimationFrame(function watch(time) {
@@ -79,17 +82,17 @@ export function Wheel({ angle }: { angle: number }) {
     });
     const end = () => {
       cancelAnimationFrame(frame);
-      stopMusic();
+      stopMusic?.();
     };
     const timer = setTimeout(() => {
       end();
       play("result");
-    }, SPIN_MS);
+    }, ms);
     return () => {
       clearTimeout(timer);
       end();
     };
-  }, [angle]);
+  }, [angle, ms]);
 
   return (
     <svg
@@ -98,7 +101,7 @@ export function Wheel({ angle }: { angle: number }) {
       className="mx-auto block w-full max-w-md"
     >
       <circle r="198" fill="#fbbf24" />
-      <g ref={wheel} className={TURNING} style={turned(angle)}>
+      <g ref={wheel} className={TURNING} style={turned(angle, ms)}>
         {PRIZES.map((prize, i) => (
           <path
             key={prize.key}
@@ -114,7 +117,7 @@ export function Wheel({ angle }: { angle: number }) {
             {/* Turns back exactly as the wheel turns, so a prize stands upright all the way round. */}
             <g
               className={TURNING}
-              style={turned(-angle)}
+              style={turned(-angle, ms)}
               textAnchor="middle"
               fontWeight="800"
               fill="#fff"
