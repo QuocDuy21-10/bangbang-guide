@@ -32,6 +32,9 @@ export interface Review {
 export interface Reviews {
   average: number | null;
   count: number;
+  /** How many gave 1 to 5 stars, in that order; missing from a game server older than this field. */
+  byStar?: number[];
+  /** Only the newest ones with a text, so never count from them. */
   rows: Review[];
 }
 
