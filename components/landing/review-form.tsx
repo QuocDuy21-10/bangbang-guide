@@ -5,11 +5,9 @@ import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import {
   CheckCircle2,
   EyeOff,
+  Gift,
   LogOut,
-  MessageSquarePlus,
   Send,
-  ShieldCheck,
-  Sparkles,
   Star,
   UserCheck,
   X,
@@ -42,6 +40,54 @@ const SENT_NOTE: Record<OwnReview["status"], string> = {
   visible: "Đã lưu, cảm ơn bạn! Danh sách bên dưới cập nhật sau khoảng 1 phút.",
   hidden: "Đã lưu, nhưng đánh giá của bạn đang bị quản trị viên ẩn.",
 };
+
+const starClass = (lit: boolean) =>
+  `h-8 w-8 transition-all duration-150 ${
+    lit
+      ? "fill-gold text-gold drop-shadow-[0_0_10px_rgba(251,191,36,0.55)]"
+      : "text-slate-600 hover:text-slate-400"
+  }`;
+
+/** The closed form: buttons, not radios, so an arrow key or the star already given does not misfire. */
+function StarButtons({
+  value,
+  hint,
+  onPick,
+}: {
+  value: number;
+  hint: string;
+  onPick: (stars: number) => void;
+}) {
+  const [hovered, setHovered] = useState(0);
+  const active = hovered || value;
+
+  return (
+    <div>
+      <div
+        role="group"
+        aria-label="Chấm sao"
+        className="-ml-1.5 inline-flex items-center gap-1"
+        onMouseLeave={() => setHovered(0)}
+      >
+        {[1, 2, 3, 4, 5].map((n) => (
+          <button
+            key={n}
+            type="button"
+            aria-label={`${n} sao: ${STAR_LABELS[n]}`}
+            onMouseEnter={() => setHovered(n)}
+            onClick={() => onPick(n)}
+            className="cursor-pointer rounded-xl p-1.5 transition-transform duration-150 hover:scale-115 focus-visible:ring-2 focus-visible:ring-cyan focus-visible:outline-none sm:p-2"
+          >
+            <Star aria-hidden className={`${starClass(n <= active)} sm:h-9 sm:w-9`} />
+          </button>
+        ))}
+      </div>
+      <p className="mt-1 mb-0 text-sm text-muted">
+        {hovered ? `${hovered}/5 · ${STAR_LABELS[hovered]}` : hint}
+      </p>
+    </div>
+  );
+}
 
 function StarPicker({
   value,
@@ -87,20 +133,14 @@ function StarPicker({
                 name="stars"
                 value={n}
                 checked={value === n}
+                autoFocus={value === n}
                 onChange={() => onChange(n)}
                 className="sr-only"
               />
               <span className="sr-only">
                 {n} sao — {STAR_LABELS[n]}
               </span>
-              <Star
-                aria-hidden
-                className={`h-8 w-8 transition-all duration-150 ${
-                  lit
-                    ? "fill-gold text-gold drop-shadow-[0_0_10px_rgba(251,191,36,0.55)]"
-                    : "text-slate-600 hover:text-slate-400"
-                }`}
-              />
+              <Star aria-hidden className={starClass(lit)} />
             </label>
           );
         })}
@@ -146,29 +186,25 @@ export function ReviewForm({
     setView(next);
   };
 
+  // Stars are picked before the text: without this, sending only new stars would wipe the text already saved.
+  const keepStoredText = (stored: OwnReview | null | undefined) => {
+    if (stored && !body) setBody(stored.body);
+  };
+
   const enterFromMe = (me: Me | null) => {
     setError(null);
-    // A draft written before signing in wins over the stored review.
-    if (me?.review && !stars && !body) {
-      setStars(me.review.stars);
-      setBody(me.review.body);
-    }
+    keepStoredText(me?.review);
+    if (me?.review && !stars) setStars(me.review.stars);
     setView("write");
   };
 
-  const open = () => {
-    playClick();
+  const open = (picked: number) => {
+    playSelect();
     setError(null);
     setSent(null);
-    if (player) {
-      if (storedReview && !stars && !body) {
-        setStars(storedReview.stars);
-        setBody(storedReview.body);
-      }
-      setView("write");
-    } else {
-      setView("choose");
-    }
+    setStars(picked);
+    if (player) keepStoredText(storedReview);
+    setView(player ? "write" : "choose");
   };
 
   const handleSignOut = () =>
@@ -210,7 +246,7 @@ export function ReviewForm({
 
   const containerClass = embedded
     ? "flex h-full flex-col justify-center rounded-2xl border border-cyan/20 bg-surface/85 p-5 shadow-xl shadow-black/25 backdrop-blur-sm sm:p-6"
-    : "flex h-full flex-col justify-center rounded-3xl border border-line bg-card/90 p-5 shadow-xl shadow-black/15 sm:p-6";
+    : "flex h-full flex-col justify-center";
 
   const motionProps = prefersReducedMotion
     ? {}
@@ -249,54 +285,31 @@ export function ReviewForm({
 
       <AnimatePresence mode="wait">
         {view === "closed" && (
-          <m.div key="closed" {...motionProps} className="space-y-4">
-            <div className="flex items-start gap-3.5">
-              <div className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-accent/30 bg-accent/15 text-accent">
-                <MessageSquarePlus aria-hidden className="h-5 w-5" />
-              </div>
-              <div>
-                <h3 className="m-0 text-base font-extrabold text-white sm:text-lg">
-                  {sent
-                    ? "Cảm ơn bạn đã góp ý!"
-                    : hasReviews
-                      ? "Chia sẻ trải nghiệm chiến đấu của bạn"
-                      : "Mở bát đánh giá đầu tiên"}
-                </h3>
-                <p className="mt-1 mb-0 text-xs leading-relaxed text-muted sm:text-sm">
-                  {hasReviews
-                    ? "Góp ý của bạn giúp game cân bằng hơn và truyền lửa cho anh em mới vào chiến trường."
-                    : "Đánh giá bằng tài khoản game để hiện huy chương Rank ngay, hoặc gửi ẩn danh chỉ mất 10 giây."}
-                </p>
-                {!storedReview && (
-                  <p className="mt-2 mb-0 text-xs font-bold text-gold sm:text-sm">
-                    Đánh giá bằng tài khoản game nhận {REVIEW_SPINS} lượt quay may mắn.
-                  </p>
-                )}
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <button
-                type="button"
-                className={`${PRIMARY} w-full sm:w-auto`}
-                disabled={busy}
-                onMouseEnter={playHover}
-                onClick={() => void open()}
-              >
-                <Sparkles aria-hidden className="h-4 w-4" />
-                <span>
-                  {busy
-                    ? "Đang kiểm tra..."
-                    : sent
-                      ? "Viết lại đánh giá"
-                      : "Viết đánh giá ngay"}
-                </span>
-              </button>
-              <span className="inline-flex items-center gap-1.5 text-xs text-muted">
-                <ShieldCheck aria-hidden className="h-3.5 w-3.5 text-emerald-400" />
-                Không lưu mật khẩu · Miễn phí
-              </span>
-            </div>
+          <m.div key="closed" {...motionProps} className="space-y-3">
+            <h3 className="m-0 text-lg font-extrabold text-balance text-white sm:text-xl">
+              {sent
+                ? "Cảm ơn bạn đã góp ý!"
+                : storedReview
+                  ? "Đánh giá của bạn"
+                  : hasReviews
+                    ? "Bạn chấm Bang Bang Flash mấy sao?"
+                    : "Mở bát đánh giá đầu tiên"}
+            </h3>
+            <StarButtons
+              value={stars || (sent ?? storedReview)?.stars || 0}
+              hint={
+                storedReview
+                  ? "Chạm vào sao để sửa đánh giá"
+                  : "Chạm vào sao để viết đánh giá"
+              }
+              onPick={open}
+            />
+            {!storedReview && (
+              <p className="m-0 flex items-start gap-1.5 text-sm font-bold text-gold">
+                <Gift aria-hidden className="mt-0.5 h-4 w-4 shrink-0" />
+                Đánh giá bằng tài khoản game nhận {REVIEW_SPINS} lượt quay may mắn.
+              </p>
+            )}
           </m.div>
         )}
 
@@ -411,7 +424,7 @@ export function ReviewForm({
                 </>
               ) : (
                 <>
-                  <span>
+                  <span className="min-w-0 flex-1">
                     Đánh giá ẩn danh (hiển thị sau khi duyệt).{" "}
                     <button
                       type="button"
@@ -421,9 +434,7 @@ export function ReviewForm({
                         openAuth("login", {
                           reason:
                             "Đăng nhập để gắn huy chương Rank cho đánh giá này.",
-                          onSuccess: () => {
-                            setError(null);
-                          },
+                          onSuccess: (me) => enterFromMe(me),
                         });
                       }}
                     >

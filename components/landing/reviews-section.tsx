@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { Award, MessageSquareHeart, Quote, Sparkles, Star } from "lucide-react";
+import { Award, MessageSquareHeart, Sparkles, Star } from "lucide-react";
 import { ReviewForm } from "@/components/landing/review-form";
 import { Stars } from "@/components/landing/stars";
 import { medalOf } from "@/data/ladder";
@@ -15,73 +15,51 @@ const DAY = new Intl.DateTimeFormat("vi-VN", {
 function ReviewCard({ review }: { review: Review }) {
   const medal = medalOf(review.section);
   const displayName = review.name ?? "Chiến binh ẩn danh";
-  const initial = displayName.slice(0, 1).toUpperCase();
+  const standing =
+    medal?.name ?? (review.name ? "Đã xác thực" : "Ẩn danh");
 
   return (
-    <li className="group relative flex flex-col gap-3.5 overflow-hidden rounded-2xl border border-line bg-gradient-to-b from-card to-surface/90 p-5 transition-all duration-300 hover:-translate-y-1 hover:border-cyan/35 hover:shadow-xl hover:shadow-cyan/5">
-      <Quote
-        aria-hidden
-        className="pointer-events-none absolute top-4 right-4 h-10 w-10 text-white/[0.04] transition-colors group-hover:text-cyan/[0.08]"
-      />
+    <li className="flex w-[78%] shrink-0 snap-start flex-col gap-3 rounded-2xl border border-line bg-card/80 p-4 transition-colors hover:border-cyan/35 sm:w-auto">
+      <Stars value={review.stars} size="sm" />
 
-      <div className="flex items-center justify-between gap-2">
-        <Stars value={review.stars} size="sm" />
-        <time dateTime={review.at} className="text-xs font-medium text-muted">
-          {DAY.format(new Date(review.at))}
-        </time>
-      </div>
+      <p className="m-0 text-sm leading-relaxed wrap-anywhere whitespace-pre-line text-slate-200">
+        {review.body}
+      </p>
 
-      {review.body ? (
-        <p className="relative m-0 text-sm leading-relaxed wrap-anywhere whitespace-pre-line text-slate-200">
-          {review.body}
-        </p>
-      ) : (
-        <p className="m-0 text-xs italic text-muted">
-          Đã đánh giá {review.stars} sao cho Bang Bang Flash.
-        </p>
-      )}
-
-      <div className="mt-auto flex items-center gap-3 border-t border-line/70 pt-3.5">
+      <div className="mt-auto flex items-center gap-2.5 pt-1">
         {medal ? (
-          <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-gold/30 bg-gold/10">
-            <Image
-              src={medal.image}
-              alt=""
-              width={26}
-              height={26}
-              className="h-6.5 w-6.5 object-contain"
-            />
-          </div>
+          <Image
+            src={medal.image}
+            alt=""
+            width={32}
+            height={32}
+            className="h-8 w-8 shrink-0 object-contain"
+          />
         ) : (
-          <div
+          <span
             aria-hidden
-            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border text-xs font-extrabold ${
-              review.name
-                ? "border-cyan/30 bg-cyan/15 text-cyan"
-                : "border-line bg-slate-800/80 text-slate-300"
+            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${
+              review.name ? "bg-cyan/15 text-cyan" : "bg-slate-800 text-slate-300"
             }`}
           >
-            {initial}
-          </div>
+            {displayName.slice(0, 1).toUpperCase()}
+          </span>
         )}
 
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex items-center gap-1.5">
             <span className="truncate text-sm font-bold text-white">
               {displayName}
             </span>
             {review.level !== null && (
-              <span className="rounded-md border border-cyan/25 bg-cyan/10 px-1.5 py-0.5 text-[10px] font-bold text-cyan">
+              <span className="shrink-0 text-xs font-bold text-cyan">
                 Cấp {review.level}
               </span>
             )}
           </div>
-          <p className="m-0 text-xs text-muted">
-            {medal
-              ? medal.name
-              : review.name
-                ? "Người chơi đã xác thực"
-                : "Đánh giá ẩn danh"}
+          <p className="m-0 truncate text-xs text-muted">
+            {standing} ·{" "}
+            <time dateTime={review.at}>{DAY.format(new Date(review.at))}</time>
           </p>
         </div>
       </div>
@@ -89,32 +67,39 @@ function ReviewCard({ review }: { review: Review }) {
   );
 }
 
-function RatingBreakdown({ rows }: { rows: Review[] }) {
-  const total = rows.length || 1;
+function RatingBreakdown({ byStar }: { byStar: number[] }) {
+  const total = byStar.reduce((sum, count) => sum + count, 0) || 1;
   return (
-    <div className="mt-5 space-y-2 border-t border-line/80 pt-4">
+    <ul className="m-0 mt-5 list-none space-y-2 p-0">
       {[5, 4, 3, 2, 1].map((star) => {
-        const count = rows.filter((r) => Math.round(r.stars) === star).length;
-        const pct = Math.round((count / total) * 100);
+        const count = byStar[star - 1];
+        const pct = (count / total) * 100;
         return (
-          <div key={star} className="flex items-center gap-2.5 text-xs">
-            <span className="inline-flex w-8 shrink-0 items-center justify-end gap-0.5 font-bold text-slate-300">
+          <li key={star} className="flex items-center gap-2.5 text-xs">
+            <span className="inline-flex w-7 shrink-0 items-center justify-end gap-0.5 font-bold text-slate-300">
               {star}
+              <span className="sr-only"> sao:</span>
               <Star aria-hidden className="h-3 w-3 fill-gold text-gold" />
             </span>
-            <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-800/90">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-amber-500 to-gold transition-all duration-500"
+            <span
+              aria-hidden
+              className="h-2 flex-1 overflow-hidden rounded-full bg-slate-800/90"
+            >
+              <span
+                className={`block h-full rounded-full bg-gold ${count ? "min-w-1" : ""}`}
                 style={{ width: `${pct}%` }}
               />
-            </div>
-            <span className="w-8 shrink-0 text-right font-medium text-muted tabular-nums">
-              {count}
             </span>
-          </div>
+            <span className="w-20 shrink-0 text-right text-muted tabular-nums">
+              <span className="font-semibold text-slate-200">
+                {count.toLocaleString("vi-VN")}
+              </span>{" "}
+              · {count > 0 && pct < 1 ? "<1" : Math.round(pct)}%
+            </span>
+          </li>
         );
       })}
-    </div>
+    </ul>
   );
 }
 
@@ -138,20 +123,14 @@ export async function ReviewsSection() {
       />
 
       <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-          <div>
-            <p className="m-0 inline-flex items-center gap-1.5 text-xs font-bold tracking-widest text-gold uppercase">
-              <MessageSquareHeart aria-hidden className="h-3.5 w-3.5" />
-              Cộng đồng chiến binh
-            </p>
-            <h2 className="mt-1.5 mb-0 text-2xl font-extrabold text-white sm:text-4xl">
-              Người Chơi Đánh Giá Bang Bang Flash
-            </h2>
-          </div>
-          <p className="m-0 max-w-md text-sm text-muted">
-            Cảm nhận thực tế từ các xạ thủ đang chinh chiến trên đấu trường
-            Bang Bang Flash.
+        <div className="mb-6 sm:mb-8">
+          <p className="m-0 inline-flex items-center gap-1.5 text-xs font-bold tracking-widest text-gold uppercase">
+            <MessageSquareHeart aria-hidden className="h-3.5 w-3.5" />
+            Cộng đồng chiến binh
           </p>
+          <h2 className="mt-1.5 mb-0 text-2xl font-extrabold text-balance text-white sm:text-4xl">
+            Người Chơi Đánh Giá Bang Bang Flash
+          </h2>
         </div>
 
         {/* Empty or unavailable state: unified 2-column inviting bento card */}
@@ -215,48 +194,43 @@ export async function ReviewsSection() {
           </div>
         ) : (
           <>
-            {/* Populated state: Rating overview + interactive composer */}
-            <div className="grid gap-6 lg:grid-cols-12">
-              <div className="flex flex-col justify-between rounded-3xl border border-gold/25 bg-gradient-to-br from-card via-card to-amber-950/20 p-6 shadow-xl shadow-black/15 lg:col-span-5">
-                <div className="flex items-center gap-5">
-                  <div className="text-center">
-                    <div className="text-5xl leading-none font-black tracking-tight text-gold tabular-nums">
-                      {reviews.average!.toLocaleString("vi-VN", {
-                        minimumFractionDigits: 1,
-                        maximumFractionDigits: 1,
-                      })}
-                    </div>
-                    <span className="mt-1 block text-xs font-semibold text-muted">
-                      trên 5 sao
-                    </span>
-                  </div>
-                  <div className="space-y-1.5 border-l border-line pl-5">
+            {/* Populated state: the score and the star picker share one panel */}
+            <div className="grid rounded-3xl border border-line bg-card/90 shadow-xl shadow-black/15 lg:grid-cols-2">
+              <div className="flex flex-col justify-center p-5 sm:p-8">
+                <div className="flex items-center gap-4">
+                  <span className="text-6xl leading-none font-black tracking-tight text-gold tabular-nums">
+                    {reviews.average!.toLocaleString("vi-VN", {
+                      minimumFractionDigits: 1,
+                      maximumFractionDigits: 1,
+                    })}
+                  </span>
+                  <div>
                     <Stars value={reviews.average!} size="lg" />
                     <p className="m-0 text-sm font-semibold text-slate-200">
                       {reviews.count.toLocaleString("vi-VN")} lượt đánh giá
                     </p>
-                    <p className="m-0 text-xs text-muted">
-                      Cập nhật trực tiếp từ máy chủ game
-                    </p>
                   </div>
                 </div>
-
-                {reviews.rows.length > 0 && (
-                  <RatingBreakdown rows={reviews.rows} />
-                )}
+                {reviews.byStar && <RatingBreakdown byStar={reviews.byStar} />}
               </div>
 
-              <div className="lg:col-span-7">
-                <ReviewForm hasReviews />
+              <div className="border-t border-line p-5 sm:p-8 lg:border-t-0 lg:border-l">
+                <ReviewForm />
               </div>
             </div>
 
             {reviews.rows.length > 0 && (
-              <ul className="mt-6 mb-0 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
-                {reviews.rows.map((review) => (
-                  <ReviewCard key={review.id} review={review} />
-                ))}
-              </ul>
+              <>
+                <h3 className="mt-8 mb-3 text-lg font-extrabold text-white">
+                  Nhận xét mới nhất
+                </h3>
+                {/* A swipe row on phones, where twelve stacked cards would bury the rest of the page */}
+                <ul className="-mx-4 my-0 flex list-none snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-3 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:p-0 lg:grid-cols-3">
+                  {reviews.rows.map((review) => (
+                    <ReviewCard key={review.id} review={review} />
+                  ))}
+                </ul>
+              </>
             )}
           </>
         )}
